@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { EmailLinkFragment } from '~/lib/datocms/types';
+import { stripStega } from '@datocms/content-link';
+
+type EmailLinkProps = Pick<
+  EmailLinkFragment,
+  'emailAddress' | 'emailSubject' | 'emailBody'
+>;
+export type Props = HTMLAttributes<'a'> & EmailLinkProps;
+const { emailAddress: rawEmail, emailSubject: rawSubject, emailBody: rawBody, ...props } = Astro.props;
+const emailAddress = stripStega(rawEmail);
+const emailSubject = rawSubject ? stripStega(rawSubject) : rawSubject;
+const emailBody = rawBody ? stripStega(rawBody) : rawBody;
+
+const getHref = ({ emailAddress, emailSubject, emailBody }: EmailLinkProps) => {
+  const url = new URL(`mailto:${emailAddress}`);
+  const params = [
+    ...emailSubject ? [`subject=${encodeURIComponent(emailSubject)}`] : [],
+    ...emailBody ? [`body=${encodeURIComponent(emailBody)}`] : [],
+  ];
+  if (params.length) url.search = params.join('&');
+  return url.href;
+};
+
+const href = getHref({ emailAddress, emailSubject, emailBody });
+---
+
+<a {href} {...props}><slot /></a>

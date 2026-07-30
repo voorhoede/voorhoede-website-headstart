@@ -1,0 +1,80 @@
+---
+import siteDataUntyped from '~/lib/site.json';
+
+type SiteData = {
+  internalDomain?: string;
+};
+
+const siteData = siteDataUntyped as SiteData;
+const { datocmsEnvironment, datocmsToken, isPreview, editModeOn } = Astro.locals;
+const projectName = siteData.internalDomain?.split('.')[0] || null;
+---
+<preview-mode
+  data-datocms-environment={ datocmsEnvironment }
+  data-datocms-token={ isPreview && datocmsToken }
+  data-datocms-project={ projectName }
+>
+  <preview-mode-bar>  
+    Preview mode
+    <span role="presentation" data-status="closed" />
+    <div class="preview-mode-actions">
+      <a href={ `/api/preview/toggle-edit-mode/?location=${Astro.url}` } data-edit-mode-toggle>
+        edit mode: {editModeOn ? 'on' : 'off'}
+      </a>
+      <a href={ `/api/preview/exit/?location=${Astro.url}` }>exit preview</a>
+    </div>
+  </preview-mode-bar>
+  <slot />
+</preview-mode>
+
+<script src="./PreviewMode.client.ts"></script>
+
+<style>
+preview-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1em;
+  background: black;
+  color: white;
+  gap: .5em;
+  flex-wrap: wrap;
+}
+
+a {
+  color: white;
+}
+
+.preview-mode-actions {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+}
+
+[data-status]:before {
+  display: inline-block;
+  margin-left: .5em;
+  margin-right: .5em;
+}
+[data-status="closed"]:before {
+  content: "⚪";
+}
+[data-status="connecting"]:before {
+  content: "🟠";
+  animation: pulseAnimation 1s infinite;
+}
+[data-status="connected"]:before {
+  content: "🟢";
+  animation: pulseAnimation 2s infinite;
+}
+[data-status="error"]:before {
+  content: "🔴";
+}
+
+@keyframes pulseAnimation {
+  0%   { opacity: 1; }
+  50%  { opacity: 0.2; }
+  100% { opacity: 1; }
+}
+
+</style>

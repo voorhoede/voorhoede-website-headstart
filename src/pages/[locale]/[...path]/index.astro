@@ -1,0 +1,54 @@
+---
+import Blocks from '~/blocks/Blocks.astro';
+import PreviewModeSubscription from '~/components/PreviewMode/PreviewModeSubscription.astro';
+import TableOfContents from '~/components/TableOfContents/TableOfContents.astro';
+import Layout from '~/layouts/Default.astro';
+import { getCollection, getEntry } from '~/lib/content';
+import { isLocale } from '~/lib/i18n';
+
+export async function getStaticPaths() {
+  // Fetch all locales by passing locale `null` and filter `undefined`.
+  const pages = await getCollection('Pages', undefined, null);
+  return pages.map(({ data: page }) => ({
+    params: { locale: page.meta.locale, path: page.meta.path },
+  }));
+}
+
+// Load as an entry so this route can also be a server route in preview mode.
+// @see /docs/preview-mode.md
+const { locale, path } = Astro.params;
+if (!isLocale(locale)) {
+  return Astro.rewrite('/404/');
+}
+const entry = await getEntry('Pages', path);
+if (!entry) {
+  return Astro.rewrite(`/404/?locale=${locale}`);
+}
+
+const {
+  data: { meta, ...page },
+  subscription,
+} = entry;
+const { breadcrumbs, pageUrls } = meta;
+
+const canonicalUrl = pageUrls.find(
+  (url) => url.locale === meta.locale,
+)?.pathname;
+if (canonicalUrl && Astro.url.pathname !== canonicalUrl) {
+  return Astro.redirect(canonicalUrl);
+}
+---
+
+<Layout
+  breadcrumbs={breadcrumbs}
+  pageUrls={pageUrls}
+  seoMetaTags={page._seoMetaTags}
+>
+  <PreviewModeSubscription
+    {...subscription}
+  />
+  <h1>{page.title}</h1>
+  <TableOfContents showToc={page.hasTableOfContents ?? false}>
+    <Blocks blocks={page.bodyBlocks} />
+  </TableOfContents>
+</Layout>

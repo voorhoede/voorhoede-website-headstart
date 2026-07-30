@@ -1,0 +1,74 @@
+#import '~/blocks/ActionBlock/ActionBlock.fragment.graphql'
+#import '~/blocks/ImageBlock/ImageBlock.fragment.graphql'
+#import '~/blocks/TableBlock/TableBlock.fragment.graphql'
+#import '~/blocks/VideoEmbedBlock/VideoEmbedBlock.fragment.graphql'
+#import '~/blocks/IconBlock/IconBlock.fragment.graphql'
+#import '~/content/Variables/CollectionEntry.fragment.graphql'
+#import '~/lib/routing/FileRoute.fragment.graphql'
+#import '~/lib/routing/HomeRoute.fragment.graphql'
+#import '~/lib/routing/PageRoute.fragment.graphql'
+
+fragment TextImageBlock on TextImageBlockRecord {
+  text {
+    blocks {
+      __typename
+      ... on ActionBlockRecord {
+        ...ActionBlock
+      }
+      ... on ImageBlockRecord {
+        ...ImageBlock
+      }
+      ... on TableBlockRecord {
+        ...TableBlock
+      }
+      ... on VideoEmbedBlockRecord {
+        ...VideoEmbedBlock
+      }
+      ... on ListBlockRecord {
+        ...ListBlock
+      }
+    }
+    inlineBlocks {
+      ... on VariableBlockRecord {
+        __typename
+        id
+        variable {
+          ...Variable
+        }
+      }
+      ... on IconBlockRecord {
+        ...IconBlock
+      }
+    }
+    inlineBlocks {
+      ... on IconBlockRecord {
+        ...IconBlock
+      }
+    }
+    links {
+      __typename
+      ... on FileRecord {
+        ...FileRoute
+      }
+      ... on HomePageRecord {
+        ...HomeRoute
+      }
+      ... on PageRecord {
+        ...PageRoute
+      }
+    }
+    value
+  }
+  image {
+    alt
+    title
+    width
+    height
+    url
+    responsiveImage {
+      aspectRatio
+      base64
+    }
+  }
+  layout
+}
