@@ -1,0 +1,6 @@
+fragment EventRoute on EventRecord {
+  __typename
+  id
+  title
+  slug
+}

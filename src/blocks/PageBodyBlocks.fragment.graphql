@@ -1,0 +1,10 @@
+#import '~/blocks/BodyBlocks.fragment.graphql'
+#import '~/blocks/LocationsListBlock/LocationsListBlock.fragment.graphql'
+
+# Page `body_blocks` allowlist includes LocationsList; other models do not.
+fragment PageBodyBlocks on RecordInterface {
+  ...BodyBlocks
+  ... on LocationsListRecord {
+    ...LocationsListBlock
+  }
+}

@@ -7,6 +7,7 @@ describe('VideoEmbedBlock', () => {
     const fragment = await renderToFragment<Props>(VideoEmbedBlock, {
       props: {
         block: {
+          __typename: 'VideoEmbedBlockRecord',
           id: '123',
           video: {
             provider: 'youtube',
@@ -17,7 +18,7 @@ describe('VideoEmbedBlock', () => {
             height: 113,
             width: 200
           },
-          title: '',
+          caption: 'Green Caravan pitch (NL)',
           autoplay: false,
           mute: false,
           loop: false
@@ -28,5 +29,6 @@ describe('VideoEmbedBlock', () => {
     expect(fragment.querySelector('[data-provider="youtube"]')).toBeTruthy();
     expect(fragment.querySelector('.play-button__icon')).toBeTruthy();
     expect(fragment.querySelector('.consent-alert')).toBeTruthy();
+    expect(fragment.querySelector('.responsive-video__caption-container')).toBeTruthy();
   });
 });

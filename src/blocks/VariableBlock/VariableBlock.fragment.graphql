@@ -1,0 +1,9 @@
+#import '~/content/Variables/CollectionEntry.fragment.graphql'
+
+fragment VariableBlock on VariableBlockRecord {
+  __typename
+  id
+  variable {
+    ...Variable
+  }
+}

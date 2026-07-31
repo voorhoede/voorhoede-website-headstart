@@ -1,0 +1,351 @@
+---
+import type { CdaStructuredTextValue } from 'datocms-structured-text-utils';
+import { stripStega } from '@datocms/content-link';
+import DatoImage from '~/components/DatoImage/DatoImage.astro';
+import ScrollTo from '~/components/ScrollTo/ScrollTo.astro';
+import SelfTypingText from '~/components/SelfTypingText/SelfTypingText.astro';
+import Text from '~/components/Text/Text.astro';
+import type { PageHeaderBlockFragment } from '~/lib/datocms/types';
+
+export interface Props {
+  block: PageHeaderBlockFragment;
+  curlyBracket?: boolean;
+  breakOutImage?: boolean;
+  animationDelay?: number;
+  heading?: 'headline' | 'byline';
+}
+
+const {
+  block,
+  curlyBracket = false,
+  breakOutImage = false,
+  animationDelay = 0,
+  heading = 'headline',
+} = Astro.props;
+
+const layout = stripStega(block.layout);
+const style = stripStega(
+  block.pageHeaderStyle ?? (block as { style?: string | null }).style ?? '',
+);
+const isFullHeight = layout === 'full-height';
+const title = block.pageHeaderTitle ?? (block as { title?: string | null }).title;
+const structuredBody = (block.pageHeaderBody ?? (block as { body?: unknown }).body)
+  ? ((block.pageHeaderBody ?? (block as { body?: unknown }).body) as unknown as CdaStructuredTextValue)
+  : null;
+---
+
+<header
+  class:list={[
+    'page-header',
+    'grid',
+    {
+      'page-header--curly-bracket': curlyBracket || isFullHeight,
+      'page-header--fill-screen': isFullHeight,
+      'page-header--has-image': Boolean(block.illustration),
+      'page-header--has-breakout-image': breakOutImage,
+      'is-animated': style === 'animated',
+    },
+  ]}
+  style={`--animation-delay: ${animationDelay}s`}
+>
+  {isFullHeight && <span class="page-header__background scale-up-background" />}
+  <div class="page-header__text">
+    {heading === 'headline' && (
+      <p class="sub-title animation__uncover" set:html={title} />
+    )}
+    {isFullHeight ? (
+      <h1
+        class:list={[
+          'animation__uncover',
+          { 'sub-title': heading === 'byline', 'sr-only': heading === 'headline' },
+        ]}
+      >
+        <span set:html={heading === 'byline' ? title : block.subtitle} />
+      </h1>
+    ) : (
+      <p
+        class:list={[
+          'animation__uncover',
+          { 'sub-title': heading === 'byline', 'sr-only': heading === 'headline' },
+        ]}
+      >
+        <span set:html={heading === 'byline' ? title : block.subtitle} />
+      </p>
+    )}
+    {heading === 'byline' && (
+      <p class="sr-only" set:html={block.subtitle} />
+    )}
+    <SelfTypingText class="h1" text={block.subtitle ?? ''} />
+    {structuredBody && (
+      <div class="page-header__body body animation__uncover">
+        <Text data={structuredBody} />
+      </div>
+    )}
+  </div>
+
+  {block.illustration && (
+    <div class="page-header__image-column animation__reveal">
+      <div class="page-header__image-column-content animation__reveal-content">
+        <DatoImage
+          class="page-header__image"
+          image={{ ...block.illustration, alt: '' }}
+          loading="eager"
+        />
+      </div>
+    </div>
+  )}
+
+  {isFullHeight && <ScrollTo direction="down" class="animation__fade-in" />}
+</header>
+
+<style>
+  .page-header {
+    background-color: var(--bg-pastel);
+    grid-column: var(--grid-page);
+    grid-template-rows:
+      var(--app-header-height-small)
+      var(--spacing-medium)
+      auto
+      var(--spacing-medium);
+    position: relative;
+  }
+
+  .page-header--has-breakout-image {
+    margin-bottom: calc(2 * var(--spacing-large));
+  }
+
+  .page-header__text {
+    grid-row: 3 / 4;
+  }
+
+  .page-header__body {
+    margin-top: var(--spacing-medium);
+    max-width: 40rem;
+  }
+
+  .page-header__image-column {
+    grid-row: 5 / 6;
+  }
+
+  .page-header--has-breakout-image .page-header__image-column {
+    margin-bottom: calc(-1 * var(--spacing-large));
+  }
+
+  .page-header--fill-screen {
+    grid-template-rows:
+      var(--app-header-height-small)
+      var(--spacing-medium)
+      auto
+      var(--spacing-medium)
+      var(--spacing-medium)
+      calc(50vh - 2 * var(--spacing-medium))
+      var(--spacing-medium);
+  }
+
+  .page-header__background {
+    content: '';
+    display: block;
+    grid-column: var(--grid-page);
+    grid-row: 5 / 8;
+    background-color: var(--brand-yellow);
+  }
+
+  .page-header--curly-bracket::after {
+    content: '';
+    display: block;
+    position: relative;
+    grid-column: 44 / 51;
+    grid-row: 5 / 8;
+    margin: calc(-1 * var(--spacing-medium)) 0;
+    background-image: url('/images/curly-bracket--paper-rotated.svg');
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: cover;
+    mix-blend-mode: screen;
+  }
+
+  :global(.is-animated).page-header--curly-bracket::after {
+    opacity: 0;
+    transform: translateX(-100px);
+    animation:
+      animation__slide-in var(--animation-duration) var(--animation-delay) forwards,
+      animation__fade-in var(--animation-duration) var(--animation-delay) forwards;
+  }
+
+  .page-header--fill-screen .page-header__image-column {
+    position: relative;
+    z-index: var(--z-index-low);
+    grid-column: 3 / var(--grid-page-end);
+    grid-row: 6 / 7;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .page-header__image {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 200px;
+    margin-left: auto;
+  }
+
+  .page-header :global(.scroll-to) {
+    display: none;
+  }
+
+  @media (min-width: 520px) {
+    .page-header--fill-screen {
+      grid-template-rows:
+        var(--app-header-height-small)
+        var(--spacing-medium)
+        auto
+        var(--spacing-medium)
+        var(--spacing-medium)
+        calc(40vh - 2 * var(--spacing-medium))
+        var(--spacing-medium);
+    }
+
+    .page-header--fill-screen .page-header__image-column {
+      grid-column: var(--grid-content-narrow);
+    }
+
+    .page-header--fill-screen::after {
+      grid-column: 39 / 50;
+      background-position: unset;
+      background-size: contain;
+    }
+  }
+
+  @media (min-width: 720px) {
+    .page-header :global(.scroll-to) {
+      display: block;
+      position: absolute;
+      bottom: var(--spacing-medium);
+      left: 0;
+    }
+
+    .page-header--fill-screen {
+      position: relative;
+      overflow: hidden;
+      grid-template-rows:
+        var(--app-header-height-small)
+        var(--spacing-larger)
+        auto
+        var(--spacing-medium)
+        1fr
+        var(--spacing-larger);
+    }
+
+    @supports (min-height: 100vh) {
+      .page-header--fill-screen {
+        min-height: 100vh;
+      }
+    }
+
+    .page-header__background {
+      grid-column: var(--grid-page-right);
+      grid-row: 1 / 7;
+    }
+
+    .page-header--fill-screen::after {
+      grid-column: var(--grid-center) / 48;
+      grid-row: 3 / 6;
+      margin: calc(-1 * var(--spacing-medium)) 0;
+      background-position: right center;
+      background-size: contain;
+    }
+
+    .page-header__text {
+      grid-column: 2 / 40;
+    }
+
+    .page-header--has-image .page-header__text {
+      grid-column: var(--grid-content-left);
+    }
+
+    .page-header__image-column {
+      grid-column: 29 / 49;
+      grid-row: 3 / 5;
+      margin-bottom: var(--spacing-medium);
+    }
+
+    .page-header--fill-screen .page-header__image-column {
+      grid-column: 20 / 49;
+      grid-row: 5 / 6;
+      max-height: 100%;
+      margin: 0;
+    }
+
+    .page-header__image-column-content {
+      display: flex;
+      height: 100%;
+      align-items: flex-end;
+      justify-content: flex-end;
+    }
+
+    .page-header__image {
+      margin-left: 0;
+      object-fit: contain;
+      max-height: 285px;
+    }
+
+    .page-header--fill-screen .page-header__image {
+      height: auto;
+      max-height: 100%;
+    }
+  }
+
+  @media (max-aspect-ratio: 10/8) and (min-width: 720px) {
+    @supports (min-height: 80vh) {
+      .page-header--fill-screen {
+        min-height: 80vw;
+      }
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .page-header {
+      grid-template-rows:
+        var(--app-header-height-large)
+        var(--spacing-medium)
+        1fr
+        var(--spacing-medium);
+    }
+
+    .page-header--has-breakout-image {
+      margin-bottom: calc(2 * var(--spacing-larger));
+    }
+
+    .page-header--fill-screen {
+      grid-template-rows:
+        var(--app-header-height-large)
+        var(--spacing-big)
+        1fr
+        var(--spacing-larger);
+    }
+
+    .page-header__background {
+      grid-row: 1 / 5;
+    }
+
+    .page-header__text {
+      grid-column: 4 / 40;
+    }
+
+    .page-header--has-image .page-header__text {
+      grid-column: 4 / 24;
+    }
+
+    .page-header--fill-screen .page-header__image-column {
+      grid-row: 3 / 4;
+    }
+
+    .page-header--has-breakout-image .page-header__image-column {
+      margin-bottom: calc(-1 * var(--spacing-larger));
+    }
+
+    .page-header--curly-bracket::after {
+      grid-row: 3 / 4;
+    }
+  }
+</style>

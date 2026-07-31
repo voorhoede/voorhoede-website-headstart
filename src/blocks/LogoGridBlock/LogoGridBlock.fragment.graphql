@@ -1,0 +1,12 @@
+fragment LogoGridBlock on LogoGridRecord {
+  __typename
+  id
+  logoGridTitle: title
+  logos {
+    url
+    alt
+    width
+    height
+    customData
+  }
+}

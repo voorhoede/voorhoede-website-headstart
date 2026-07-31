@@ -1,0 +1,124 @@
+---
+interface Props {
+  direction?: 'up' | 'down';
+  class?: string;
+}
+
+const { direction = 'down', class: className } = Astro.props;
+---
+
+<div class:list={['scroll-to', className]} data-scroll-to={direction}>
+  {direction === 'down' && (
+    <div class="scroll-to__point-down">
+      <img
+        class="scroll-to__image"
+        src="/images/scroll-to-arrow--down.svg"
+        alt=""
+      />
+    </div>
+  )}
+  {direction === 'up' && (
+    <a class="scroll-to__point-up" href="#top">
+      <img
+        class="scroll-to__image"
+        src="/images/scroll-to-arrow--up.svg"
+        alt=""
+      />
+      <span class="scroll-to__text body-small font-bold" aria-hidden="true">
+        Return
+      </span>
+      <span class="sr-only">Return to top</span>
+    </a>
+  )}
+</div>
+
+<script src="./ScrollTo.client.ts"></script>
+
+<style>
+  .scroll-to {
+    display: flex;
+    position: relative;
+    z-index: var(--z-index-low);
+    width: 32px;
+    height: var(--scroll-to-height);
+    user-select: none;
+  }
+
+  .scroll-to__text.body-small {
+    color: var(--html-blue);
+    letter-spacing: .0625rem;
+    line-height: 32px;
+    text-transform: uppercase;
+  }
+
+  .scroll-to__image {
+    width: 32px;
+    height: 64px;
+    object-fit: contain;
+  }
+
+  .scroll-to__point-up,
+  .scroll-to__point-down {
+    position: relative;
+    width: 32px;
+    height: 150px;
+  }
+
+  .scroll-to__point-up .scroll-to__text,
+  .scroll-to__point-down .scroll-to__text,
+  .scroll-to__point-down .scroll-to__image,
+  .scroll-to__point-up .scroll-to__image {
+    position: absolute;
+  }
+
+  .scroll-to__point-up .scroll-to__text,
+  .scroll-to__point-down .scroll-to__text {
+    left: 0;
+  }
+
+  .scroll-to__point-down .scroll-to__image,
+  .scroll-to__point-up .scroll-to__image {
+    animation: arrowBounce ease-in-out 1.4s infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-to__point-down .scroll-to__image,
+    .scroll-to__point-up .scroll-to__image {
+      animation: none;
+    }
+  }
+
+  .scroll-to__point-down .scroll-to__text {
+    transform: rotate(90deg);
+    top: -25px;
+    transform-origin: bottom left;
+  }
+
+  .scroll-to__point-down .scroll-to__image {
+    bottom: 10px;
+  }
+
+  .scroll-to__point-up .scroll-to__text {
+    transform: rotate(-90deg);
+    bottom: -32px;
+    transform-origin: top left;
+  }
+
+  .scroll-to__point-up .scroll-to__image {
+    top: 0;
+  }
+
+  @keyframes arrowBounce {
+    0% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(15px);
+    }
+
+    100% {
+      transform: translateY(0);
+    }
+  }
+</style>

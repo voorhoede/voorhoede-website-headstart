@@ -1,11 +1,13 @@
+#import '~/lib/routing/BlogPostRoute.fragment.graphql'
+#import '~/lib/routing/EventRoute.fragment.graphql'
 #import '~/lib/routing/HomeRoute.fragment.graphql'
 #import '~/lib/routing/PageRoute.fragment.graphql'
 
 fragment InternalLink on InternalLinkRecord {
   __typename
   id
-  title
-  style
+  internalLinkTitle: title
+  internalLinkStyle: style
   link {
     __typename
     ... on HomePageRecord {
@@ -13,6 +15,12 @@ fragment InternalLink on InternalLinkRecord {
     }
     ... on PageRecord {
       ...PageRoute
+    }
+    ... on BlogPostRecord {
+      ...BlogPostRoute
+    }
+    ... on EventRecord {
+      ...EventRoute
     }
   }
 }

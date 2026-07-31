@@ -1,0 +1,68 @@
+#import '~/blocks/BodyBlocks.fragment.graphql'
+
+query BlogSlug($locale: SiteLocale!, $slug: String!) {
+  page: blogPost(locale: $locale, filter: { slug: { eq: $slug } }) {
+    id
+    slug
+    i18nSlugs: _allSlugLocales {
+      locale
+      value
+    }
+    title
+    subtitle
+    isArchived
+    headerIllustration {
+      url
+      alt
+      width
+      height
+    }
+    date: _firstPublishedAt
+    authors {
+      name
+      lastName
+      slug
+      image {
+        url
+        alt
+        width
+        height
+      }
+    }
+    introTitle
+    seo {
+      title
+      description
+      image {
+        url
+      }
+    }
+    _seoMetaTags {
+      attributes
+      content
+      tag
+    }
+    bodyBlocks {
+      ...BodyBlocks
+    }
+    tags {
+      id
+      title
+      slug
+    }
+    relatedBlogPosts {
+      slug
+      title
+      date: _firstPublishedAt
+      authors {
+        name
+        image {
+          url
+          alt
+          width
+          height
+        }
+      }
+    }
+  }
+}

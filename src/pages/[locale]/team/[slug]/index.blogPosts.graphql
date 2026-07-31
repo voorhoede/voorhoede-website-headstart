@@ -1,0 +1,22 @@
+query TeamPersonBlogPosts($personId: ItemId) {
+  blogPosts: allBlogPosts(
+    first: 100
+    filter: { authors: { anyIn: [$personId] } }
+    orderBy: _firstPublishedAt_DESC
+  ) {
+    _allSlugLocales {
+      locale
+      value
+    }
+    id
+    title
+    introTitle
+    slug
+    date: _firstPublishedAt
+    authors {
+      id
+      name
+      slug
+    }
+  }
+}

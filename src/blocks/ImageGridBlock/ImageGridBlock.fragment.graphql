@@ -1,0 +1,12 @@
+#import './ImageGridItem.fragment.graphql'
+
+fragment ImageGridBlock on ImageGridBlockRecord {
+  __typename
+  id
+  imageGridBlockTitle: title
+  layout
+  cardOrientation
+  items {
+    ...ImageGridItem
+  }
+}

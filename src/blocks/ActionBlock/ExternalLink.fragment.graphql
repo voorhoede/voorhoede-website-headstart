@@ -1,8 +1,8 @@
 fragment ExternalLink on ExternalLinkRecord {
   __typename
   id
-  title
+  externalLinkTitle: title
   url
   openInNewTab
-  style
+  externalLinkStyle: style
 }

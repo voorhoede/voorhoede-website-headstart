@@ -14,10 +14,6 @@ vi.mock('~/lib/site.json', () => ({
       siteName: 'Test Site (English)',
       titleSuffix: '| English Site',
     },
-    nl: {
-      siteName: 'Test Site (Dutch)',
-      titleSuffix: '| Nederlandse Site',
-    },
   },
 }));
 
@@ -27,33 +23,21 @@ afterEach(() => {
 });
 
 describe('seo', () => {
-  test('siteName is correctly set for different locales', () => {
+  test('siteName is correctly set for the active locale', () => {
     vi.mocked(getLocale).mockReturnValue('en');
     expect(siteName()).toBe('Test Site (English)');
-
-    vi.mocked(getLocale).mockReturnValue('nl');
-    expect(siteName()).toBe('Test Site (Dutch)');
   });
 
-  test('titleSuffix is correctly set for different locales', () => {
+  test('titleSuffix is correctly set for the active locale', () => {
     vi.mocked(getLocale).mockReturnValue('en');
     expect(titleSuffix()).toBe('| English Site');
-
-    vi.mocked(getLocale).mockReturnValue('nl');
-    expect(titleSuffix()).toBe('| Nederlandse Site');
   });
 
-  test('titleTag generates correct title for different locales', () => {
+  test('titleTag generates correct title for the active locale', () => {
     vi.mocked(getLocale).mockReturnValue('en');
     expect(titleTag('Test Page')).toEqual({
       tag: 'title',
       content: 'Test Page | English Site',
-    });
-
-    vi.mocked(getLocale).mockReturnValue('nl');
-    expect(titleTag('Testpagina')).toEqual({
-      tag: 'title',
-      content: 'Testpagina | Nederlandse Site',
     });
   });
 

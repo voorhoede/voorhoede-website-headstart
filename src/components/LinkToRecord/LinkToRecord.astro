@@ -18,7 +18,15 @@ const href = getHref({ locale, record });
 ---
 
 {
-  (record.__typename === 'FileRecord')
-    ? <LinkToFile {record} {...props}><slot>{record.title}</slot></LinkToFile>
-    : <Link {href} {openInNewTab} {...props}><slot>{record.title}</slot></Link>
+  (() => {
+    const fallbackLabel =
+      record.__typename === 'PersonRecord'
+        ? [record.name, record.lastName].filter(Boolean).join(' ')
+        : 'title' in record
+          ? record.title
+          : undefined;
+    return record.__typename === 'FileRecord'
+      ? <LinkToFile {record} {...props}><slot>{fallbackLabel}</slot></LinkToFile>
+      : <Link {href} {openInNewTab} {...props}><slot>{fallbackLabel}</slot></Link>;
+  })()
 }

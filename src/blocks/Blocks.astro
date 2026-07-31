@@ -2,12 +2,17 @@
 import { PUBLIC_IS_PRODUCTION } from 'astro:env/server';
 import type { AnyBlock } from './Blocks';
 import { blocksByTypename } from './blocksByTypename';
+import {
+  BackgroundColor,
+  type BackgroundColorValue,
+} from '~/lib/styling';
 
 interface Props {
   blocks: AnyBlock[];
+  theme?: BackgroundColorValue | null;
 }
 
-const { blocks } = Astro.props as Props;
+const { blocks, theme = null } = Astro.props as Props;
 
 const raise = (message: string) => {
   if (!PUBLIC_IS_PRODUCTION) {
@@ -31,12 +36,52 @@ const raise = (message: string) => {
         return <script define:vars={{ message }} is:inline>console.log(message);</script>;
       }
 
+      const backgroundColor = (block.backgroundColor ?? theme ?? BackgroundColor.None) as BackgroundColorValue;
+
       return (
-        <div data-datocms-content-link-boundary style="display:contents">
+        <div
+          data-datocms-content-link-boundary
+          class:list={[
+            'grid',
+            'block',
+            {
+              'block--background':
+                backgroundColor === BackgroundColor.PastelYellow ||
+                backgroundColor === BackgroundColor.Grey,
+              'block--pastel-background':
+                backgroundColor === BackgroundColor.PastelYellow,
+              'block--grey-background': backgroundColor === BackgroundColor.Grey,
+            },
+          ]}
+        >
           {/* @ts-expect-error - since block can be any block its type is conflated to `never`. */}
-          <Block block={block} />
+          <Block block={block} theme={backgroundColor} />
         </div>
       );
     })
   }
 </div>
+
+<style>
+  .block:not(:has(.page-header)):not(:last-of-type) {
+    padding-bottom: var(--spacing-larger);
+  }
+
+  @media (min-width: 720px) {
+    .block:not(:has(.page-header)):not(:last-of-type) {
+      padding-bottom: var(--spacing-huge);
+    }
+  }
+
+  .block--background {
+    padding-block: var(--spacing-huge);
+  }
+
+  .block--pastel-background {
+    background-color: var(--bg-pastel);
+  }
+
+  .block--grey-background {
+    background-color: var(--fog);
+  }
+</style>

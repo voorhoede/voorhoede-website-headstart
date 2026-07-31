@@ -8,10 +8,6 @@ fragment PageRouteFields on PageRecord {
   id
   title
   slug
-  _allSlugLocales {
-    locale
-    value
-  }
 }
 
 fragment PageRouteParent on PageRecord {

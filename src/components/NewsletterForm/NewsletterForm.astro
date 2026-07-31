@@ -1,0 +1,198 @@
+---
+import { getLocale } from '~/lib/i18n';
+
+interface Props {
+  title?: string;
+  hasBackground?: boolean;
+}
+
+const { title, hasBackground = false } = Astro.props;
+const locale = getLocale();
+const hasCtaSlot = Astro.slots.has('default');
+const hasBodySlot = Astro.slots.has('body');
+---
+
+<section
+  class:list={[
+    'newsletter-form',
+    'grid',
+    { 'newsletter-form--has-background': hasBackground },
+  ]}
+>
+  <h2 class="newsletter-form__title h3">{title || 'Newsletter'}</h2>
+
+  {hasBodySlot && (
+    <div class="rich-text body-big list newsletter-form__body">
+      <slot name="body" />
+    </div>
+  )}
+
+  {hasCtaSlot && (
+    <div class="newsletter-form__ctas">
+      <slot />
+    </div>
+  )}
+
+  <form
+    action="/api/newsletter/"
+    method="post"
+    target="_blank"
+    class="newsletter-form__form"
+  >
+    <label class="sr-only">
+      Don't fill this out if you're human
+      <input type="url" name="url-page" />
+    </label>
+    <input type="hidden" name="locale" value={locale} />
+    <div class="input-field newsletter-form__input-field body">
+      <label class="input-field__label" for="newsletter-form-name">
+        My first name is
+      </label>
+      <input
+        id="newsletter-form-name"
+        class="input-field__input body"
+        name="name"
+        type="text"
+        required
+        placeholder="Your first name"
+      />
+    </div>
+    <div class="input-field newsletter-form__input-field body">
+      <label class="input-field__label" for="newsletter-form-email">
+        You can email me at
+      </label>
+      <input
+        id="newsletter-form-email"
+        class="input-field__input body"
+        name="email"
+        type="email"
+        required
+        placeholder="Email address"
+      />
+    </div>
+    <div class="input-checkbox newsletter-form__input-checkbox body-small">
+      <input
+        class="input-checkbox__input"
+        type="checkbox"
+        value="Y"
+        id="newsletter-form-gdpr"
+        name="consent"
+        required
+      />
+      <label class="input-checkbox__label" for="newsletter-form-gdpr">
+        I agree to receive the newsletter
+      </label>
+    </div>
+    <button
+      class="app-button app-button--small body-small font-bold newsletter-form__button"
+      type="submit"
+    >
+      <span>Subscribe</span>
+    </button>
+  </form>
+</section>
+
+<style>
+  .newsletter-form {
+    grid-column-start: 1;
+    grid-column-end: 51;
+    padding-top: var(--spacing-large);
+    padding-bottom: var(--spacing-larger);
+  }
+
+  .newsletter-form--has-background {
+    background-color: var(--bg-pastel);
+  }
+
+  .newsletter-form__title {
+    grid-column-start: 6;
+    grid-column-end: 46;
+    margin-bottom: var(--spacing-medium);
+    text-align: center;
+  }
+
+  .newsletter-form__body {
+    grid-column-start: 6;
+    grid-column-end: 46;
+    margin-top: 0;
+    margin-bottom: var(--spacing-large);
+    text-align: center;
+  }
+
+  .newsletter-form__ctas {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--spacing-small);
+    grid-column-start: 6;
+    grid-column-end: 46;
+    margin-bottom: var(--spacing-large);
+  }
+
+  .newsletter-form__form {
+    margin: 0 auto;
+    max-width: 400px;
+    text-align: left;
+  }
+
+  .newsletter-form__input-field,
+  .newsletter-form__input-checkbox {
+    margin-bottom: var(--spacing-small);
+  }
+
+  .input-checkbox {
+    display: flex;
+    gap: var(--spacing-smaller);
+    align-items: flex-start;
+  }
+
+  .input-checkbox__input {
+    width: auto;
+    min-height: auto;
+    margin-top: 0.25em;
+  }
+
+  @media (min-width: 900px) {
+    .newsletter-form__form {
+      display: flex;
+      flex-wrap: wrap;
+      grid-column-start: 12;
+      grid-column-end: 40;
+      max-width: 100%;
+    }
+
+    .newsletter-form__input-field + .newsletter-form__input-field,
+    .newsletter-form__input-field {
+      order: 1;
+      flex: 1 1 33%;
+      margin-top: 0;
+      margin-right: var(--spacing-medium);
+      margin-bottom: var(--spacing-medium);
+      margin-left: 0;
+    }
+
+    .newsletter-form__button {
+      order: 2;
+      flex: 0 0 auto;
+      align-self: flex-end;
+      margin-bottom: var(--spacing-medium);
+    }
+
+    .newsletter-form__input-checkbox {
+      order: 3;
+      max-width: 450px;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .newsletter-form__form {
+      grid-column-start: 12;
+      grid-column-end: 40;
+    }
+
+    .newsletter-form .newsletter-form__input-field {
+      display: block;
+    }
+  }
+</style>

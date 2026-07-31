@@ -1,0 +1,105 @@
+---
+interface ImageField {
+  url: string;
+  alt?: string | null;
+  width?: number | null;
+  height?: number | null;
+}
+
+interface Props {
+  headline: string;
+  byline?: string;
+  heading?: 'headline' | 'byline';
+  image?: ImageField | null;
+  class?: string;
+}
+
+const {
+  headline,
+  byline = '',
+  heading = 'headline',
+  image = null,
+  class: className,
+} = Astro.props;
+
+const h1Text = heading === 'byline' ? byline : headline;
+const supportingText = heading === 'byline' ? headline : byline;
+---
+
+<header
+  class:list={[
+    'page-header',
+    'grid',
+    image && 'page-header--has-image',
+    className,
+  ]}
+>
+  <div class="page-header__text">
+    {
+      heading === 'headline' && supportingText && (
+        <p class="sub-title">{supportingText}</p>
+      )
+    }
+    <h1 class:list={['h1', heading === 'byline' && 'sub-title']}>{h1Text}</h1>
+    {
+      heading === 'byline' && supportingText && (
+        <p class="h1">{supportingText}</p>
+      )
+    }
+  </div>
+
+  {
+    image?.url && (
+      <div class="page-header__image-column">
+        <div class="page-header__image-column-content">
+          <img
+            class="page-header__image"
+            src={image.url}
+            alt=""
+            width={image.width ?? undefined}
+            height={image.height ?? undefined}
+            loading="eager"
+          />
+        </div>
+      </div>
+    )
+  }
+</header>
+
+<style>
+  .page-header {
+    position: relative;
+    padding-top: calc(var(--app-header-height-small) + var(--spacing-large));
+    padding-bottom: var(--spacing-large);
+  }
+
+  .page-header__text {
+    grid-column: var(--grid-content);
+  }
+
+  .page-header__image-column {
+    grid-column: var(--grid-content);
+    margin-top: var(--spacing-medium);
+  }
+
+  .page-header__image {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  @media (min-width: 800px) {
+    .page-header {
+      padding-top: calc(var(--app-header-height-large, 5rem) + var(--spacing-large));
+    }
+
+    .page-header--has-image .page-header__text {
+      grid-column: var(--grid-content-left);
+    }
+
+    .page-header--has-image .page-header__image-column {
+      grid-column: var(--grid-content-right);
+      margin-top: 0;
+    }
+  }
+</style>

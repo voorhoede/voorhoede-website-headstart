@@ -1,0 +1,35 @@
+#import '~/blocks/ActionBlock/ActionBlock.fragment.graphql'
+#import '~/blocks/shared/StructuredTextBody.fragment.graphql'
+
+fragment ReachOutBlock on ReachOutBlockRecord {
+  __typename
+  id
+  reachOutBlockTitle: title
+  reachOutBlockBody: body {
+    value
+    links {
+      ...StructuredTextBodyLinks
+    }
+    blocks {
+      ...StructuredTextBodyBlocks
+    }
+    inlineBlocks {
+      ...StructuredTextBodyInlineBlocks
+    }
+  }
+  formType
+  cta {
+    ...ActionBlock
+  }
+  contactPerson {
+    name
+    lastName
+    jobTitle
+    image {
+      url
+      alt
+      width
+      height
+    }
+  }
+}

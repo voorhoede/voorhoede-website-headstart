@@ -10,6 +10,7 @@ type OEmbedVimeo = OEmbedVideo & {
 };
 const data = Astro.props.data as OEmbedVimeo;
 const block: VideoEmbedBlockFragment = {
+  __typename: 'VideoEmbedBlockRecord',
   id: data.video_id,
   video: {
     provider: 'vimeo',
@@ -20,7 +21,7 @@ const block: VideoEmbedBlockFragment = {
     height: data.height,
     width: data.width,
   },
-  title: data.title,
+  caption: data.title,
   autoplay: false,
   mute: false,
   loop: false,

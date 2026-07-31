@@ -1,0 +1,467 @@
+---
+import type { AppFooterFragment } from '~/lib/datocms/types';
+import type { SiteLocale } from '~/lib/datocms/schema';
+import { getHref } from '~/lib/routing';
+import { getLocale } from '~/lib/i18n';
+import AppLink from '~/components/AppLink/AppLink.astro';
+import AppLogo from '~/components/AppLogo/AppLogo.astro';
+import Icon from '~/components/Icon/Icon.astro';
+import type { IconName } from '~/assets/icon-sprite';
+
+interface Props {
+  app: AppFooterFragment;
+}
+
+const { app } = Astro.props;
+const locale = getLocale() as SiteLocale;
+
+const footerItems = app.footerItems ?? [];
+const exploreLinks = footerItems.filter(
+  (item) => item.__typename === 'MenuItemInternalRecord',
+);
+const footerGroups = footerItems.filter(
+  (item) => item.__typename === 'MenuItemGroupRecord',
+);
+
+const cleanPhone = (phoneNumber: string) => phoneNumber.replace(/[^0-9+]/g, '');
+const addressLines = (title: string) => String(title || '').split('\n').filter(Boolean);
+
+const isContactGroup = (group: (typeof footerGroups)[number]) =>
+  (group.items ?? []).some((item) => item.__typename === 'MenuItemContactRecord');
+
+const recordHref = (link: Parameters<typeof getHref>[0]['record']) =>
+  getHref({ locale, record: link });
+---
+
+<footer class="app-footer grid">
+  <div class="app-footer__layout">
+    <div class="app-footer__header">
+      <AppLogo
+        class="app-footer__header-link"
+        src="/images/logo-with-text.svg"
+      />
+    </div>
+
+    {
+      exploreLinks.length > 0 && (
+        <nav class="app-footer__column" aria-label="Explore">
+          <ul class="app-footer__list">
+            {exploreLinks.map((link) => (
+              <li class="app-footer__list-item body-small">
+                {link.footerInternalLink && (
+                  <AppLink
+                    class="app-footer__link"
+                    href={recordHref(link.footerInternalLink)}
+                  >
+                    {link.footerInternalTitle}
+                  </AppLink>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+
+    {
+      footerGroups.map((group) => (
+        <nav class:list={[!isContactGroup(group) && 'app-footer__list-address']}>
+          <h2 class="h4 app-footer__title">{group.footerGroupTitle}</h2>
+          <ul
+            class:list={[
+              'body-small',
+              'app-footer__list',
+              isContactGroup(group) && 'app-footer__list--contact',
+            ]}
+          >
+            {(group.items ?? []).map((item) => (
+              <li class="app-footer__list-item">
+                {item.__typename === 'MenuItemContactRecord' &&
+                  item.contact?.__typename === 'PhoneLinkRecord' && (
+                  <a
+                    href={`tel:${cleanPhone(item.contact.phoneNumber ?? '')}`}
+                    class="app-footer__link"
+                  >
+                    {item.contact.phoneLinkTitle || item.contact.phoneNumber}
+                  </a>
+                )}
+                {item.__typename === 'MenuItemContactRecord' &&
+                  item.contact?.__typename === 'EmailLinkRecord' && (
+                  <a
+                    href={`mailto:${item.contact.emailAddress}`}
+                    class="app-footer__link"
+                  >
+                    {item.contact.emailLinkTitle || item.contact.emailAddress}
+                  </a>
+                )}
+                {item.__typename === 'MenuItemExternalRecord' && (
+                  <a
+                    href={item.footerExternalLink}
+                    class="app-footer__link app-footer__link--right"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    {addressLines(item.footerExternalTitle ?? '').map((line) => (
+                      <span>{line}</span>
+                    ))}
+                  </a>
+                )}
+                {item.__typename === 'MenuItemInternalRecord' &&
+                  item.footerInternalLink && (
+                  <AppLink
+                    class="app-footer__link"
+                    href={recordHref(item.footerInternalLink)}
+                  >
+                    {item.footerInternalTitle}
+                  </AppLink>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+
+    <div class="app-footer__list">
+      <ul class="app-footer__list--icon">
+        {
+          (app.socials ?? []).map((social) => {
+            const iconName = social.icon?.name as IconName | undefined;
+            return (
+              <li class="app-footer__list-item--icon">
+                <a href={social.url} target="_blank" rel="noreferrer noopener">
+                  <span class="a11y-sr-only">
+                    {social.icon?.title || social.icon?.name}
+                  </span>
+                  {iconName && <Icon name={iconName} />}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </div>
+
+  {
+    (app.certificates?.length ?? 0) > 0 && (
+      <ul class="app-footer__certificate-list">
+        {(app.certificates ?? []).map((certificate) => (
+          <li>
+            {certificate.__typename === 'MenuItemExternalRecord' ? (
+              <a
+                href={certificate.footerExternalLink}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label={certificate.footerExternalTitle ?? undefined}
+              >
+                {certificate.image?.url && (
+                  <img
+                    class="app-footer__certificate-logo"
+                    src={certificate.image.url}
+                    width={100}
+                    height={75}
+                    alt=""
+                    loading="lazy"
+                  />
+                )}
+              </a>
+            ) : (
+              certificate.footerInternalLink && (
+                <AppLink
+                  href={recordHref(certificate.footerInternalLink)}
+                  aria-label={certificate.footerInternalTitle ?? undefined}
+                >
+                  {certificate.image?.url && (
+                    <img
+                      class="app-footer__certificate-logo"
+                      src={certificate.image.url}
+                      width={100}
+                      height={75}
+                      alt=""
+                      loading="lazy"
+                    />
+                  )}
+                </AppLink>
+              )
+            )}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  <div class="app-footer__bottom">
+    <div class="body-detail app-footer__bottom-text">
+      <dl class="app-footer__definition-list">
+        {
+          (app.legalItems ?? []).map((item) => (
+            <>
+              <dt class="app-footer__definition-list-title">
+                {item.variable?.displayTitle || item.variable?.title}
+              </dt>
+              <dd class="app-footer__definition-list-value">
+                {item.variable?.value}
+              </dd>
+            </>
+          ))
+        }
+      </dl>
+    </div>
+    <div class="body-detail">
+      {
+        (app.privacy ?? []).map((link, index) => (
+          <>
+            <a
+              href={link.url}
+              class="app-footer__copyright"
+              aria-label={link.title ?? undefined}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              {link.title}
+            </a>
+            {index < (app.privacy?.length ?? 0) - 1 && <span> - </span>}
+          </>
+        ))
+      }
+    </div>
+  </div>
+</footer>
+
+<style>
+  :root {
+    --footer-list-height: 140px;
+    --logo-width: 180px;
+  }
+
+  .app-footer {
+    width: 100%;
+    padding: var(--spacing-larger) 0 var(--spacing-small) 0;
+    background-color: var(--brand-yellow);
+  }
+
+  .app-footer__layout {
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--black);
+    padding-bottom: var(--spacing-small);
+    margin-bottom: var(--spacing-large);
+  }
+
+  .app-footer__header-link {
+    padding: var(--spacing-small) 0;
+    display: flex;
+  }
+
+  @media (min-width: 768px) {
+    .app-footer__layout {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--spacing-larger);
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (min-width: 1400px) {
+    .app-footer__layout {
+      flex-wrap: nowrap;
+    }
+
+    .app-footer__header {
+      flex-basis: auto;
+    }
+  }
+
+  .app-footer__header {
+    flex-basis: 100%;
+  }
+
+  .app-footer__bottom {
+    margin-bottom: var(--spacing-medium);
+  }
+
+  @media (min-width: 520px) {
+    .app-footer__bottom {
+      text-align: center;
+    }
+
+    .app-footer__definition-list {
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-footer__definition-list-title {
+      font-weight: bold;
+    }
+
+    .app-footer__definition-list-value {
+      padding-left: var(--spacing-tiny);
+    }
+
+    .app-footer__definition-list-value::after {
+      content: '|';
+      padding: 0 var(--spacing-small);
+    }
+
+    .app-footer__definition-list-value:last-child::after {
+      display: none;
+    }
+  }
+
+  .app-footer__definition-list {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    margin-bottom: var(--spacing-small);
+  }
+
+  .app-footer__definition-list-title {
+    font-weight: bold;
+  }
+
+  .app-footer__copyright {
+    text-decoration: none;
+    border-bottom: 1px solid var(--black);
+  }
+
+  .app-footer__copyright:hover,
+  .app-footer__copyright:focus {
+    color: var(--html-blue);
+    border-bottom: none;
+  }
+
+  .app-footer__title {
+    color: var(--black);
+    margin-bottom: var(--spacing-smaller);
+  }
+
+  .app-footer__list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: var(--spacing-tiny);
+    margin-bottom: var(--spacing-small);
+    list-style: none;
+    padding: 0;
+  }
+
+  @media (min-width: 768px) {
+    .app-footer__column {
+      flex-basis: 20%;
+    }
+
+    .app-footer__list {
+      display: flex;
+      flex-flow: column wrap;
+      justify-content: flex-start;
+      max-height: var(--footer-list-height);
+      gap: var(--spacing-small);
+      padding-bottom: 0;
+    }
+  }
+
+  .app-footer__list--contact {
+    grid-template-columns: auto;
+  }
+
+  .app-footer__certificate-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    border-bottom: 1px solid var(--black);
+    gap: var(--spacing-small);
+    margin-bottom: var(--spacing-large);
+    padding-bottom: var(--spacing-large);
+    justify-content: center;
+    list-style: none;
+    padding-left: 0;
+  }
+
+  @media (min-width: 768px) {
+    .app-footer__certificate-list {
+      margin-bottom: var(--spacing-larger);
+      padding-bottom: var(--spacing-larger);
+      gap: var(--spacing-larger);
+    }
+  }
+
+  .app-footer__certificate-logo {
+    width: 100%;
+    object-fit: contain;
+    transition: opacity 0.3s ease;
+  }
+
+  .app-footer__certificate-logo:hover {
+    opacity: 0.7;
+  }
+
+  .app-footer__list-address {
+    margin-bottom: var(--spacing-small);
+  }
+
+  .app-footer__list--icon {
+    display: flex;
+    margin-bottom: var(--spacing-small);
+    list-style: none;
+    padding: 0;
+  }
+
+  @media (min-width: 768px) {
+    .app-footer__list--icon {
+      margin-bottom: 0;
+    }
+  }
+
+  .app-footer__list-item {
+    text-decoration: none;
+    display: flex;
+  }
+
+  .app-footer__list-item--icon {
+    margin-right: var(--spacing-small);
+  }
+
+  .app-footer__list-item--icon a {
+    display: block;
+    fill: var(--html-blue);
+  }
+
+  .app-footer__link {
+    position: relative;
+    z-index: var(--z-index-low);
+    text-decoration: none;
+    padding-top: var(--spacing-tiny);
+  }
+
+  @media (min-width: 768px) {
+    .app-footer__link {
+      padding-block: 0;
+      padding-top: var(--spacing-smaller);
+      margin-top: calc(var(--spacing-smaller) * -1);
+    }
+  }
+
+  .app-footer__link:hover,
+  .app-footer__link:focus {
+    color: var(--html-blue);
+    background: transparent linear-gradient(to top, var(--html-blue) 1px, transparent 1px);
+  }
+
+  .app-footer__link--right {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .app-footer__link--right:hover,
+  .app-footer__link--right:focus {
+    background: none;
+  }
+
+  :global(.app-footer__header-link .app-logo__image) {
+    width: var(--logo-width);
+    height: auto;
+    margin-bottom: var(--spacing-small);
+  }
+</style>

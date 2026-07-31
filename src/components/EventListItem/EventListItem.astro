@@ -1,0 +1,115 @@
+---
+import CalendarIcon from '~/components/CalendarIcon/CalendarIcon.astro';
+import { getLocale } from '~/lib/i18n';
+import { getHref, type RecordRoute } from '~/lib/routing';
+
+interface Props {
+  event: {
+    date: string;
+    title: string;
+    slug: string;
+    social: { description: string };
+  };
+}
+
+const { event } = Astro.props;
+const locale = getLocale();
+const href = getHref({
+  locale,
+  record: {
+    __typename: 'EventRecord',
+    id: event.slug,
+    title: event.title,
+    slug: event.slug,
+  } satisfies RecordRoute,
+});
+---
+
+<article class="event-list-item">
+  <div class="event-list-item__transition-box">
+    <CalendarIcon date={event.date} fill="dim" />
+    <div class="event-list-item__content">
+      <a class="event-list-item__link" href={href}>
+        <h3 class="event-list-item__title event-list-item__title--compact body">
+          {event.title}
+        </h3>
+        <h3 class="event-list-item__title event-list-item__title--large h4">
+          {event.title}
+        </h3>
+      </a>
+      {event.social.description && (
+        <div class="rich-text body">{event.social.description}</div>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  .event-list-item {
+    position: relative;
+  }
+
+  .event-list-item__transition-box {
+    padding: var(--spacing-small) 0;
+    transition: var(--animation-shift-transition);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .event-list-item__transition-box:hover,
+  .event-list-item__transition-box:focus-within {
+    transform: var(--animation-shift-transform);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .event-list-item__transition-box:hover,
+    .event-list-item__transition-box:focus-within {
+      transform: none;
+    }
+  }
+
+  .event-list-item__link::before {
+    content: '';
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+  }
+
+  .event-list-item :global(.calendar-icon) {
+    flex-shrink: 0;
+  }
+
+  .event-list-item__content {
+    margin-left: var(--spacing-large);
+  }
+
+  .event-list-item__title--large {
+    display: none;
+  }
+
+  .event-list-item .rich-text {
+    display: none;
+  }
+
+  @media (min-width: 720px) {
+    .event-list-item__transition-box {
+      align-items: flex-start;
+    }
+
+    .event-list-item__title--compact {
+      display: none;
+    }
+
+    .event-list-item__title--large {
+      display: block;
+    }
+
+    .event-list-item .rich-text {
+      display: block;
+    }
+  }
+</style>

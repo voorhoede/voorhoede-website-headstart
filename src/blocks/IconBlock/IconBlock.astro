@@ -10,6 +10,8 @@ export interface Props {
 
 const { block } = Astro.props;
 const name = stripStega(block.name);
+const rawTitle = block.iconBlockTitle ?? (block as { title?: string | null }).title;
+const title = rawTitle ? stripStega(rawTitle) : undefined;
 
 const isIconName = (value: string): value is IconName =>
   (iconNames as readonly string[]).includes(value);
@@ -17,7 +19,11 @@ const isIconName = (value: string): value is IconName =>
 
 {
   isIconName(name) && (
-    <Icon name={name} aria-label={block.name} class="icon-block" />
+    <Icon
+      name={name}
+      aria-label={title || name}
+      class="icon-block"
+    />
   )
 }
 

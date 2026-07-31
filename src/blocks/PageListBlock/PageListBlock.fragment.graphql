@@ -1,0 +1,58 @@
+#import '~/blocks/shared/StructuredTextBody.fragment.graphql'
+
+fragment PageListBlock on PageListBlockRecord {
+  __typename
+  id
+  pageListBlockTitle: title
+  columns
+  pageListBlockBody: body {
+    value
+    links {
+      ...StructuredTextBodyLinks
+    }
+    blocks {
+      ...StructuredTextBodyBlocks
+    }
+    inlineBlocks {
+      ...StructuredTextBodyInlineBlocks
+    }
+  }
+  pinned {
+    __typename
+    id
+    pageTitle: title
+    slug
+    subtitle
+    previewImage {
+      url
+      alt
+      width
+      height
+    }
+  }
+  tagFilter {
+    id
+    title
+    _allReferencingPages(
+      first: 12
+      through: { fields: { anyIn: [page_tags] } }
+    ) {
+      __typename
+      id
+      pageTitle: title
+      slug
+      subtitle
+      previewImage {
+        url
+        alt
+        width
+        height
+      }
+    }
+    _allReferencingPagesMeta(
+      through: { fields: { anyIn: [page_tags] } }
+    ) {
+      count
+    }
+  }
+}

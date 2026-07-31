@@ -7,24 +7,29 @@ describe('VideoBlock', () => {
     const fragment = await renderToFragment<Props>(VideoBlock, {
       props: {
         block: {
+          __typename: 'VideoBlockRecord',
           id: '123',
-          title: 'A test video',
+          videoBlockTitle: 'A test video',
           autoplay: false,
           mute: false,
           loop: false,
           videoAsset: {
-            width: null,
-            height: null,
+            width: 640,
+            height: 360,
             alt: null,
             title: null,
             video: {
               muxAssetId: '123',
               muxPlaybackId: '123',
+              width: 640,
+              height: 360,
+              blurUpThumb: null,
               streamingUrl: 'https://example.com/',
               thumbnailUrl: 'https://example.com/',
               duration: null,
               framerate: null,
               mp4Url: null,
+              title: null,
             }
           },
           tracks: []
@@ -41,24 +46,29 @@ describe('VideoBlock', () => {
     const fragment = await renderToFragment<Props>(VideoBlock, {
       props: {
         block: {
+          __typename: 'VideoBlockRecord',
           id: '123',
-          title: 'A test video',
+          videoBlockTitle: 'A test video',
           autoplay: false,
           mute: false,
           loop: false,
           videoAsset: {
-            width: null,
-            height: null,
+            width: 640,
+            height: 360,
             alt: null,
             title: null,
             video: {
               muxAssetId: '123',
               muxPlaybackId: '123',
+              width: 640,
+              height: 360,
+              blurUpThumb: null,
               streamingUrl: 'https://example.com/',
               thumbnailUrl: 'https://example.com/',
               duration: null,
               framerate: null,
               mp4Url: null,
+              title: null,
             }
           },
           tracks: [{

@@ -1,0 +1,36 @@
+query PageListBlockPages(
+  $tagId: ItemId!
+  $locale: SiteLocale
+  $first: IntType!
+  $skip: IntType!
+  $excludeIds: [ItemId]
+) {
+  tag(filter: { id: { eq: $tagId } }, locale: $locale) {
+    _allReferencingPages(
+      first: $first
+      skip: $skip
+      locale: $locale
+      through: { fields: { anyIn: [page_tags] } }
+      filter: { id: { notIn: $excludeIds } }
+    ) {
+      __typename
+      id
+      title
+      slug
+      subtitle
+      previewImage {
+        url
+        alt
+        width
+        height
+      }
+    }
+    _allReferencingPagesMeta(
+      locale: $locale
+      through: { fields: { anyIn: [page_tags] } }
+      filter: { id: { notIn: $excludeIds } }
+    ) {
+      count
+    }
+  }
+}

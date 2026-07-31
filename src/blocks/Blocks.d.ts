@@ -1,46 +1,60 @@
 import type {
   ActionBlockFragment,
+  BlogListBlockFragment,
+  CodeBlockFragment,
   EmbedBlockFragment,
+  EventsListBlockFragment,
+  GalleryBlockFragment,
+  GlossaryListBlockFragment,
+  GroupingBlockFragment,
+  IconBlockFragment,
   ImageBlockFragment,
+  ImageGridBlockFragment,
+  LocationsListBlockFragment,
+  LogoGridBlockFragment,
+  PageHeaderBlockFragment,
+  PageListBlockFragment,
   PagePartialBlockFragment,
-  SearchFormBlockFragment,
-  TableBlockFragment,
+  ReachOutBlockFragment,
+  TeamGalleryBlockFragment,
+  TestimonialBlockFragment,
   TextBlockFragment,
   TextImageBlockFragment,
+  VariableBlockFragment,
   VideoBlockFragment,
   VideoEmbedBlockFragment,
-  GroupingBlockFragment,
-  CounterBlockFragment,
-  ListBlockFragment,
-  VariableBlockRecord,
-  IconBlockFragment,
-  StackBlockFragment,
-  TabsBlockFragment,
-  AccordionBlockFragment,
-  ColumnBlockFragment,
 } from '~/lib/datocms/types';
-import type { VariableBlockRecord } from '~/lib/datocms/schema';
+import type { BackgroundColorValue } from '~/lib/styling';
 
 export type AnyBlock = Omit<
-  ( // Add any new Block types here.
+  (
     | ActionBlockFragment
+    | BlogListBlockFragment
+    | CodeBlockFragment
     | EmbedBlockFragment
+    | EventsListBlockFragment
+    | GalleryBlockFragment
+    | GlossaryListBlockFragment
     | GroupingBlockFragment
+    | IconBlockFragment
     | ImageBlockFragment
+    | ImageGridBlockFragment
+    | LocationsListBlockFragment
+    | LogoGridBlockFragment
+    | PageHeaderBlockFragment
+    | PageListBlockFragment
     | PagePartialBlockFragment
-    | TableBlockFragment
+    | ReachOutBlockFragment
+    | TeamGalleryBlockFragment
+    | TestimonialBlockFragment
     | TextBlockFragment
     | TextImageBlockFragment
+    | VariableBlockFragment
     | VideoBlockFragment
     | VideoEmbedBlockFragment
-    | CounterBlockFragment
-    | ListBlockFragment
-    | SearchFormBlockFragment
-    | VariableBlockRecord
-    | IconBlockFragment
-    | StackBlockFragment
-    | TabsBlockFragment
-    | AccordionBlockFragment
-    | ColumnBlockFragment
-  ), '__typename' // Allow for any __typename so that missing blocks can be reported on.
-> & { __typename: string };
+  ),
+  '__typename' // Allow for any __typename so that missing blocks can be reported on.
+> & {
+  __typename: string;
+  backgroundColor?: BackgroundColorValue | null;
+};

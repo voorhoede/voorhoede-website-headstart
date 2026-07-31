@@ -1,8 +1,9 @@
 fragment PagePartialBlock on PagePartialBlockRecord {
   __typename
   id
-  items {
+  layout
+  theme
+  item {
     id
   }
-  layout
 }

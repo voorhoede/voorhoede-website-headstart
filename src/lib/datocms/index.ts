@@ -15,7 +15,7 @@ export const datocmsGraphqlOrigin = 'https://graphql.datocms.com/';
 
 type DatocmsRequest = {
   query: DocumentNode;
-  variables?: { [key: string]: string };
+  variables?: { [key: string]: unknown };
   retryCount?: number;
 };
 

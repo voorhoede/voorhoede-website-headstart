@@ -1,0 +1,18 @@
+fragment TeamGalleryBlock on TeamGalleryRecord {
+  __typename
+  id
+  persons {
+    __typename
+    id
+    jobTitle
+    lastName
+    name
+    slug
+    image {
+      url
+      alt
+      width
+      height
+    }
+  }
+}

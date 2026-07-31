@@ -1,0 +1,24 @@
+#import '~/blocks/ActionBlock/ActionBlock.fragment.graphql'
+#import '~/blocks/shared/StructuredTextLinks.fragment.graphql'
+
+fragment ImageGridItem on ImageGridItemRecord {
+  __typename
+  id
+  imageGridItemTitle: title
+  imageGridItemImage: image {
+    url
+    alt
+    width
+    height
+  }
+  imageGridItemBody: body {
+    value
+    links {
+      ...StructuredTextLinks
+    }
+  }
+  cta {
+    ...ActionBlock
+  }
+  isFullWidth
+}

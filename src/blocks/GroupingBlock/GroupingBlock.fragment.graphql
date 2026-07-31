@@ -1,6 +1,16 @@
 #import '~/blocks/ActionBlock/ActionBlock.fragment.graphql'
+#import '~/blocks/BlogListBlock/BlogListBlock.fragment.graphql'
+#import '~/blocks/CodeBlock/CodeBlock.fragment.graphql'
+#import '~/blocks/EmbedBlock/EmbedBlock.fragment.graphql'
+#import '~/blocks/EventsListBlock/EventsListBlock.fragment.graphql'
+#import '~/blocks/GalleryBlock/GalleryBlock.fragment.graphql'
 #import '~/blocks/ImageBlock/ImageBlock.fragment.graphql'
-#import '~/blocks/TableBlock/TableBlock.fragment.graphql'
+#import '~/blocks/ImageGridBlock/ImageGridBlock.fragment.graphql'
+#import '~/blocks/LogoGridBlock/LogoGridBlock.fragment.graphql'
+#import '~/blocks/PageListBlock/PageListBlock.fragment.graphql'
+#import '~/blocks/ReachOutBlock/ReachOutBlock.fragment.graphql'
+#import '~/blocks/TeamGalleryBlock/TeamGalleryBlock.fragment.graphql'
+#import '~/blocks/TestimonialBlock/TestimonialBlock.fragment.graphql'
 #import '~/blocks/TextBlock/TextBlock.fragment.graphql'
 #import '~/blocks/TextImageBlock/TextImageBlock.fragment.graphql'
 #import '~/blocks/VideoBlock/VideoBlock.fragment.graphql'
@@ -9,27 +19,58 @@
 fragment GroupingBlock on GroupingBlockRecord {
   __typename
   id
-  layout
+  theme
+  accentPosition
+  amountOfColumns
   items {
-    __typename
-    ... on GroupingItemRecord {
-      ...GroupingItem
-    }
+    ...GroupingItem
   }
 }
 
 fragment GroupingItem on GroupingItemRecord {
-  title
-  blocks {
+  __typename
+  id
+  groupingItemTitle: title
+  sections {
     __typename
     ... on ActionBlockRecord {
       ...ActionBlock
     }
+    ... on BlogListBlockRecord {
+      ...BlogListBlock
+    }
+    ... on CodeBlockRecord {
+      ...CodeBlock
+    }
+    ... on EmbedBlockRecord {
+      ...EmbedBlock
+    }
+    ... on EventsListRecord {
+      ...EventsListBlock
+    }
+    ... on GalleryBlockRecord {
+      ...GalleryBlock
+    }
     ... on ImageBlockRecord {
       ...ImageBlock
     }
-    ... on TableBlockRecord {
-      ...TableBlock
+    ... on ImageGridBlockRecord {
+      ...ImageGridBlock
+    }
+    ... on LogoGridRecord {
+      ...LogoGridBlock
+    }
+    ... on PageListBlockRecord {
+      ...PageListBlock
+    }
+    ... on ReachOutBlockRecord {
+      ...ReachOutBlock
+    }
+    ... on TeamGalleryRecord {
+      ...TeamGalleryBlock
+    }
+    ... on TestimonialBlockRecord {
+      ...TestimonialBlock
     }
     ... on TextBlockRecord {
       ...TextBlock

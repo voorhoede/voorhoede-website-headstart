@@ -1,0 +1,96 @@
+---
+import type { SiteLocale } from '~/lib/datocms/schema';
+import { getLocale } from '~/lib/i18n';
+import { formatDate } from '~/lib/format-date';
+import { getPersonHref } from '~/lib/routing';
+import AppLink from '~/components/AppLink/AppLink.astro';
+
+export type Author = {
+  name: string;
+  lastName?: string | null;
+  slug?: string | null;
+  image?: {
+    url: string;
+    alt?: string | null;
+    width?: number | null;
+    height?: number | null;
+  } | null;
+};
+
+interface Props {
+  authors: Author[];
+  date?: string | null;
+}
+
+const { authors, date } = Astro.props;
+const locale = getLocale() as SiteLocale;
+---
+
+<div class="blog-author">
+  {
+    date && (
+      <time class="blog-author__date body-small" datetime={date}>
+        {formatDate(date, locale)}
+      </time>
+    )
+  }
+  <ul class="blog-author__list">
+    {
+      authors.map((author) => (
+        <li class="blog-author__item">
+          {author.image?.url && (
+            <img
+              class="blog-author__image"
+              src={author.image.url}
+              alt=""
+              width={40}
+              height={40}
+              loading="lazy"
+            />
+          )}
+          {author.slug ? (
+            <AppLink
+              class="blog-author__name body-small"
+              href={getPersonHref({ locale, record: { slug: author.slug } })}
+            >
+              {author.name}
+              {author.lastName ? ` ${author.lastName}` : ''}
+            </AppLink>
+          ) : (
+            <span class="blog-author__name body-small">
+              {author.name}
+              {author.lastName ? ` ${author.lastName}` : ''}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .blog-author__list {
+    list-style: none;
+    margin: var(--spacing-smaller) 0 0;
+    padding: 0;
+  }
+
+  .blog-author__item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-smaller);
+    margin-bottom: var(--spacing-tiny);
+  }
+
+  .blog-author__image {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .blog-author__name {
+    text-decoration: none;
+    color: var(--html-blue);
+  }
+</style>

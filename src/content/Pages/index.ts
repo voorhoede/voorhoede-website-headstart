@@ -7,7 +7,7 @@ import {
   type PageRouteFragment,
 } from '~/lib/datocms/types';
 import type { SiteLocale } from '~/lib/datocms/schema';
-import { isLocale } from '~/lib/i18n';
+import { locales } from '~/lib/i18n';
 import {
   formatBreadcrumb,
   getPageHref,
@@ -67,12 +67,11 @@ const loadEntry = async (path: string, locale?: SiteLocale | null) => {
       href: getPageHref({ locale, record: page }),
     })
   );
-  const pageUrls = (record._allSlugLocales || [])
-    .map(({ locale }) => isLocale(locale) && ({
-      locale,
-      pathname: getPageHref({ locale, record }),
-    }))
-    .filter(entry => !!entry);
+  // Page slug is not localized in TAR; expose the same path for every locale.
+  const pageUrls = locales.map((loc) => ({
+    locale: loc,
+    pathname: getPageHref({ locale: loc, record }),
+  }));
 
   return {
     ...record,
@@ -103,12 +102,10 @@ const loadCollection = async () => {
   }))
     // Flatten the array of entries to get an array of { id, locale } pairs.
     // In this instance, the `id` of the entry is the path of the page
-    .flatMap((record) => (record._allSlugLocales || [])
-      .map(({ locale }) => locale && {
-        path: getPagePath({ locale, page: record }),
-        locale,
-      }).filter((record => !!record))
-    );
+    .flatMap((record) => locales.map((locale) => ({
+      path: getPagePath({ locale, page: record }),
+      locale,
+    })));
 
   // For each id/locale pair, load the entry and return it.
   // Note that this might be slow if there are many entries, as it makes a

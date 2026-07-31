@@ -7,11 +7,16 @@ describe('ImageBlock', () => {
     const fragment = await renderToFragment<Props>(ImageBlock, {
       props: {
         block: {
+          __typename: 'ImageBlockRecord',
           id: '123',
+          caption: null,
+          captionPosition: 'bottom',
+          fullWidth: false,
           image: {
             url: 'https://example.com/test.jpg',
             alt: 'A test image',
             title: null,
+            author: null,
             height: 150,
             width: 150,
             responsiveImage: null
@@ -22,20 +27,25 @@ describe('ImageBlock', () => {
 
     const img = fragment.querySelector('img');
     expect(img).toBeTruthy();
-    expect(img?.src).toBe('https://example.com/test.jpg');
+    expect(img?.src).toContain('https://example.com/test.jpg');
     expect(img?.alt).toBe('A test image');
-    expect(img?.getAttribute('loading')).toBe('lazy');
+    expect(img?.getAttribute('loading')).toBe('eager');
   });
 
   test('renders the correct width and height', async () => {
     const fragment = await renderToFragment<Props>(ImageBlock, {
       props: {
         block: {
+          __typename: 'ImageBlockRecord',
           id: '123',
+          caption: null,
+          captionPosition: 'bottom',
+          fullWidth: false,
           image: {
             url: 'https://example.com/test.jpg',
             alt: 'A test image',
             title: null,
+            author: null,
             height: 150,
             width: 150,
             responsiveImage: null
@@ -49,15 +59,20 @@ describe('ImageBlock', () => {
     expect(img?.height).toBe(150);
   });
 
-  test('renders with a figcaption when title is provided', async () => {
+  test('renders with a figcaption when caption is provided', async () => {
     const fragment = await renderToFragment<Props>(ImageBlock, {
       props: {
         block: {
+          __typename: 'ImageBlockRecord',
           id: '123',
+          caption: 'See the test image',
+          captionPosition: 'bottom',
+          fullWidth: false,
           image: {
             url: 'https://example.com/test.jpg',
             alt: 'A test image',
-            title: 'See the test image',
+            title: null,
+            author: null,
             height: 150,
             width: 150,
             responsiveImage: null
@@ -67,18 +82,49 @@ describe('ImageBlock', () => {
     });
 
     expect(fragment.querySelector('figcaption')).toBeTruthy();
-    expect(fragment.querySelector('figcaption')?.textContent).toBe('See the test image');
+    expect(fragment.querySelector('figcaption')?.textContent).toContain('See the test image');
   });
 
-  test('does not render figcaption when no title is provided', async () => {
+  test('falls back to image title for caption', async () => {
     const fragment = await renderToFragment<Props>(ImageBlock, {
       props: {
         block: {
+          __typename: 'ImageBlockRecord',
           id: '123',
+          caption: null,
+          captionPosition: 'bottom',
+          fullWidth: false,
+          image: {
+            url: 'https://example.com/test.jpg',
+            alt: 'A test image',
+            title: 'See the test image',
+            author: null,
+            height: 150,
+            width: 150,
+            responsiveImage: null
+          }
+        }
+      },
+    });
+
+    expect(fragment.querySelector('figcaption')).toBeTruthy();
+    expect(fragment.querySelector('figcaption')?.textContent).toContain('See the test image');
+  });
+
+  test('does not render figcaption when no caption or title is provided', async () => {
+    const fragment = await renderToFragment<Props>(ImageBlock, {
+      props: {
+        block: {
+          __typename: 'ImageBlockRecord',
+          id: '123',
+          caption: null,
+          captionPosition: 'bottom',
+          fullWidth: false,
           image: {
             url: 'https://example.com/test.jpg',
             alt: 'A test image',
             title: null,
+            author: null,
             height: 150,
             width: 150,
             responsiveImage: null
@@ -94,11 +140,16 @@ describe('ImageBlock', () => {
     const fragment = await renderToFragment<Props>(ImageBlock, {
       props: {
         block: {
+          __typename: 'ImageBlockRecord',
           id: '123',
+          caption: null,
+          captionPosition: 'bottom',
+          fullWidth: false,
           image: {
             url: 'https://example.com/test.jpg',
             alt: 'A responsive test image',
             title: null,
+            author: null,
             height: 150,
             width: 150,
             responsiveImage: {

@@ -4,10 +4,11 @@ export const missingSlug = '-';
 export type MaybeSlug = string | undefined;
 
 type LocalizedSlugs = {
+  slug?: string | null;
   _allSlugLocales?:
     | {
       locale?: SiteLocale | null;
-      value?: string;
+      value?: string | null;
     }[]
     | null;
 };
@@ -19,7 +20,11 @@ export function getLocalizedSlug<T extends LocalizedSlugs>({
   locale?: SiteLocale;
   record: T;
 }) {
-  return record._allSlugLocales?.find((slug) => slug.locale === locale)?.value || missingSlug;
+  const localized = record._allSlugLocales?.find((slug) => slug.locale === locale)?.value;
+  if (localized) return localized;
+  // TAR Page (and some other models) use a non-localized slug field.
+  if (record.slug) return record.slug;
+  return missingSlug;
 }
 
 /**

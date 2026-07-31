@@ -1,3 +1,5 @@
+#import '~/lib/routing/BlogPostRoute.fragment.graphql'
+#import '~/lib/routing/EventRoute.fragment.graphql'
 #import '~/lib/routing/HomeRoute.fragment.graphql'
 #import '~/lib/routing/PageRoute.fragment.graphql'
 
@@ -5,156 +7,9 @@ fragment AppMenu on AppRecord {
   menuItems {
     ... on MenuItemInternalRecord {
       ...MenuItemInternalFields
-      items {
-        __typename
-        ... on MenuItemInternalRecord {
-          ...MenuItemInternalFields
-          items {
-            __typename
-            ... on MenuItemInternalRecord {
-              ...MenuItemInternalFields
-            }
-            ... on MenuItemExternalRecord {
-              ...MenuItemExternalFields
-            }
-            ... on MenuItemGroupRecord {
-              ...MenuItemGroupFields
-            }
-          }
-        }
-        ... on MenuItemExternalRecord {
-          ...MenuItemExternalFields
-          items {
-            __typename
-            ... on MenuItemInternalRecord {
-              ...MenuItemInternalFields
-            }
-            ... on MenuItemExternalRecord {
-              ...MenuItemExternalFields
-            }
-            ... on MenuItemGroupRecord {
-              ...MenuItemGroupFields
-            }
-          }
-        }
-        ... on MenuItemGroupRecord {
-          ...MenuItemGroupFields
-          items {
-            __typename
-            ... on MenuItemInternalRecord {
-              ...MenuItemInternalFields
-            }
-            ... on MenuItemExternalRecord {
-              ...MenuItemExternalFields
-            }
-            ... on MenuItemGroupRecord {
-              ...MenuItemGroupFields
-            }
-          }
-        }
-      }
     }
     ... on MenuItemExternalRecord {
       ...MenuItemExternalFields
-      items {
-        __typename
-        ... on MenuItemInternalRecord {
-          ...MenuItemInternalFields
-          items {
-            __typename
-            ... on MenuItemInternalRecord {
-              ...MenuItemInternalFields
-            }
-            ... on MenuItemExternalRecord {
-              ...MenuItemExternalFields
-            }
-            ... on MenuItemGroupRecord {
-              ...MenuItemGroupFields
-            }
-          }
-        }
-        ... on MenuItemExternalRecord {
-          ...MenuItemExternalFields
-          items {
-            __typename
-            ... on MenuItemInternalRecord {
-              ...MenuItemInternalFields
-            }
-            ... on MenuItemExternalRecord {
-              ...MenuItemExternalFields
-            }
-            ... on MenuItemGroupRecord {
-              ...MenuItemGroupFields
-            }
-          }
-        }
-        ... on MenuItemGroupRecord {
-          ...MenuItemGroupFields
-          items {
-            __typename
-            ... on MenuItemInternalRecord {
-              ...MenuItemInternalFields
-            }
-            ... on MenuItemExternalRecord {
-              ...MenuItemExternalFields
-            }
-            ... on MenuItemGroupRecord {
-              ...MenuItemGroupFields
-            }
-          }
-        }
-      }
-    }
-    ... on MenuItemGroupRecord {
-      ...MenuItemGroupFields
-      items {
-        __typename
-        ... on MenuItemInternalRecord {
-          ...MenuItemInternalFields
-          items {
-            __typename
-            ... on MenuItemInternalRecord {
-              ...MenuItemInternalFields
-            }
-            ... on MenuItemExternalRecord {
-              ...MenuItemExternalFields
-            }
-            ... on MenuItemGroupRecord {
-              ...MenuItemGroupFields
-            }
-          }
-        }
-        ... on MenuItemExternalRecord {
-          ...MenuItemExternalFields
-          items {
-            __typename
-            ... on MenuItemInternalRecord {
-              ...MenuItemInternalFields
-            }
-            ... on MenuItemExternalRecord {
-              ...MenuItemExternalFields
-            }
-            ... on MenuItemGroupRecord {
-              ...MenuItemGroupFields
-            }
-          }
-        }
-        ... on MenuItemGroupRecord {
-          ...MenuItemGroupFields
-          items {
-            __typename
-            ... on MenuItemInternalRecord {
-              ...MenuItemInternalFields
-            }
-            ... on MenuItemExternalRecord {
-              ...MenuItemExternalFields
-            }
-            ... on MenuItemGroupRecord {
-              ...MenuItemGroupFields
-            }
-          }
-        }
-      }
     }
   }
 }
@@ -163,6 +18,13 @@ fragment MenuItemInternalFields on MenuItemInternalRecord {
   __typename
   id
   internalTitle: title
+  internalStyle: style
+  image {
+    url
+    alt
+    width
+    height
+  }
   internalLink: link {
     __typename
     ... on HomePageRecord {
@@ -171,19 +33,25 @@ fragment MenuItemInternalFields on MenuItemInternalRecord {
     ... on PageRecord {
       ...PageRoute
     }
+    ... on BlogPostRecord {
+      ...BlogPostRoute
+    }
+    ... on EventRecord {
+      ...EventRoute
+    }
   }
 }
 
 fragment MenuItemExternalFields on MenuItemExternalRecord {
   __typename
   id
-  title
-  link
-}
-
-
-fragment MenuItemGroupFields on MenuItemGroupRecord {
-  __typename
-  id
-  title
+  externalTitle: title
+  externalStyle: style
+  externalLink: link
+  image {
+    url
+    alt
+    width
+    height
+  }
 }

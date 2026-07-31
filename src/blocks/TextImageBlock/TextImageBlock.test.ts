@@ -8,8 +8,11 @@ describe('TextImageBlock', () => {
     const fragment = await renderToFragment<{ block: TextImageBlockFragment }>(TextImageBlock, {
       props: {
         block: {
+          __typename: 'TextImageBlockRecord',
+          id: 'text-image-1',
           layout: 'text-image',
-          text: {
+          textImageStyle: null,
+          textImageText: {
             blocks: [],
             inlineBlocks: [],
             links: [],
@@ -44,7 +47,6 @@ describe('TextImageBlock', () => {
           image: {
             url: 'https://via.placeholder.com/300',
             alt: 'Placeholder',
-            title: null,
             width: null,
             height: null,
             responsiveImage: null
@@ -60,8 +62,11 @@ describe('TextImageBlock', () => {
     const fragment = await renderToFragment<{ block: TextImageBlockFragment }>(TextImageBlock, {
       props: {
         block: {
+          __typename: 'TextImageBlockRecord',
+          id: 'text-image-1',
           layout: 'image-text',
-          text: {
+          textImageStyle: null,
+          textImageText: {
             blocks: [],
             inlineBlocks: [],
             links: [],
@@ -96,7 +101,6 @@ describe('TextImageBlock', () => {
           image: {
             url: 'https://via.placeholder.com/300',
             alt: 'Placeholder',
-            title: null,
             width: null,
             height: null,
             responsiveImage: null

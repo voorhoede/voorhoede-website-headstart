@@ -62,7 +62,7 @@ const llmLinks = llmOptions.map((option) => {
               ? { target: '_blank', rel: 'noopener noreferrer' }
               : {})}
           >
-            {link.title}
+            {link.externalLinkTitle ?? ('title' in link ? link.title : undefined)}
             <Icon name="external" />
           </a>
         </li>

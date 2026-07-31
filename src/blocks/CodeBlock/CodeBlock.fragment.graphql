@@ -1,0 +1,6 @@
+fragment CodeBlock on CodeBlockRecord {
+  __typename
+  id
+  language
+  codeBlockBody: body
+}

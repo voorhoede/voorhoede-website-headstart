@@ -12,6 +12,17 @@ export type AppCollectionEntry = AppQuery['app'] & {
   id: string;
   meta: Meta;
   noIndex: boolean;
+  /** TAR app model does not expose these yet; defaults preserve HS platform behavior. */
+  allowAiBots: boolean;
+  openPageInLlmPrompt: string;
+  openPageInLlmOption: Array<{
+    __typename: 'ExternalLinkRecord';
+    id: string;
+    url: string;
+    openInNewTab: boolean;
+    externalLinkTitle: string;
+    externalLinkStyle: string | null;
+  }>;
   subscription: { variables: Record<string, string> };
 };
 
@@ -27,6 +38,9 @@ const loadEntry = async (id: string = 'default', locale?: SiteLocale | null) => 
       locale: locale ?? locales[0],
     },
     noIndex: site.noIndex ?? false,
+    allowAiBots: true as boolean,
+    openPageInLlmPrompt: '',
+    openPageInLlmOption: [] as AppCollectionEntry['openPageInLlmOption'],
     subscription: { variables: {} },
   } satisfies AppCollectionEntry;
 };

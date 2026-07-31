@@ -1,0 +1,10 @@
+fragment BlogPostRoute on BlogPostRecord {
+  __typename
+  id
+  title
+  slug
+  _allSlugLocales {
+    locale
+    value
+  }
+}

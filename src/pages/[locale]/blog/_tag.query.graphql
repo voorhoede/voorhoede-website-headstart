@@ -1,0 +1,27 @@
+query BlogTag($tagId: ItemId) {
+  tag: tag(filter: { id: { eq: $tagId } }) {
+    id
+    title
+    slug
+    description
+    i18nSlugs: _allSlugLocales {
+      locale
+      value
+    }
+    seo {
+      title
+      description
+      image {
+        url
+        alt
+        width
+        height
+      }
+    }
+    _seoMetaTags {
+      attributes
+      content
+      tag
+    }
+  }
+}

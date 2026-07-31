@@ -1,16 +1,17 @@
 fragment VideoEmbedBlock on VideoEmbedBlockRecord {
+  __typename
   id
-  video {
-    provider
-    providerUid
-    thumbnailUrl
-    title
-    url
-    height
-    width
-  }
-  title
+  caption
   autoplay
   mute
   loop
+  video {
+    url
+    title
+    provider
+    providerUid
+    width
+    height
+    thumbnailUrl
+  }
 }

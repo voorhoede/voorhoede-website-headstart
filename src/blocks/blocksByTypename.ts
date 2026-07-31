@@ -1,41 +1,51 @@
 import ActionBlock from './ActionBlock/ActionBlock.astro';
-import CounterBlock from './CounterBlock/CounterBlock.astro';
+import BlogListBlock from './BlogListBlock/BlogListBlock.astro';
+import CodeBlock from './CodeBlock/CodeBlock.astro';
 import EmbedBlock from './EmbedBlock/EmbedBlock.astro';
+import EventsListBlock from './EventsListBlock/EventsListBlock.astro';
+import GalleryBlock from './GalleryBlock/GalleryBlock.astro';
+import GlossaryListBlock from './GlossaryListBlock/GlossaryListBlock.astro';
 import GroupingBlock from './GroupingBlock/GroupingBlock.astro';
 import IconBlock from './IconBlock/IconBlock.astro';
 import ImageBlock from './ImageBlock/ImageBlock.astro';
-import ListBlock from './ListBlock/ListBlock.astro';
+import ImageGridBlock from './ImageGridBlock/ImageGridBlock.astro';
+import LocationsListBlock from './LocationsListBlock/LocationsListBlock.astro';
+import LogoGridBlock from './LogoGridBlock/LogoGridBlock.astro';
+import PageHeaderBlock from './PageHeaderBlock/PageHeaderBlock.astro';
+import PageListBlock from './PageListBlock/PageListBlock.astro';
 import PagePartialBlock from './PagePartialBlock/PagePartialBlock.astro';
-import TableBlock from './TableBlock/TableBlock.astro';
+import ReachOutBlock from './ReachOutBlock/ReachOutBlock.astro';
+import TeamGalleryBlock from './TeamGalleryBlock/TeamGalleryBlock.astro';
+import TestimonialBlock from './TestimonialBlock/TestimonialBlock.astro';
 import TextBlock from './TextBlock/TextBlock.astro';
 import TextImageBlock from './TextImageBlock/TextImageBlock.astro';
 import VariableBlock from './VariableBlock/VariableBlock.astro';
 import VideoBlock from './VideoBlock/VideoBlock.astro';
 import VideoEmbedBlock from './VideoEmbedBlock/VideoEmbedBlock.astro';
-import SearchFormBlock from './SearchFormBlock/SearchFormBlock.astro';
-import AccordionBlock from './AccordionBlock/AccordionBlock.astro';
-import StackBlock from './StackBlock/StackBlock.astro';
-import TabsBlock from './TabsBlock/TabsBlock.astro';
-import ColumnBlock from './ColumnBlock/ColumnBlock.astro';
 
 export const blocksByTypename = {
   ActionBlockRecord: ActionBlock,
-  CounterBlockRecord: CounterBlock,
+  BlogListBlockRecord: BlogListBlock,
+  CodeBlockRecord: CodeBlock,
   EmbedBlockRecord: EmbedBlock,
+  EventsListRecord: EventsListBlock,
+  GalleryBlockRecord: GalleryBlock,
+  GlossaryListRecord: GlossaryListBlock,
   GroupingBlockRecord: GroupingBlock,
   IconBlockRecord: IconBlock,
   ImageBlockRecord: ImageBlock,
-  ListBlockRecord: ListBlock,
+  ImageGridBlockRecord: ImageGridBlock,
+  LocationsListRecord: LocationsListBlock,
+  LogoGridRecord: LogoGridBlock,
+  PageHeaderRecord: PageHeaderBlock,
+  PageListBlockRecord: PageListBlock,
   PagePartialBlockRecord: PagePartialBlock,
-  TableBlockRecord: TableBlock,
+  ReachOutBlockRecord: ReachOutBlock,
+  TeamGalleryRecord: TeamGalleryBlock,
+  TestimonialBlockRecord: TestimonialBlock,
   TextBlockRecord: TextBlock,
   TextImageBlockRecord: TextImageBlock,
   VariableBlockRecord: VariableBlock,
   VideoBlockRecord: VideoBlock,
   VideoEmbedBlockRecord: VideoEmbedBlock,
-  AccordionBlockRecord: AccordionBlock,
-  StackBlockRecord: StackBlock,
-  TabsBlockRecord: TabsBlock,
-  SearchFormBlockRecord: SearchFormBlock,
-  ColumnBlockRecord: ColumnBlock,
 };

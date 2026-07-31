@@ -3,4 +3,5 @@ fragment Variable on VariableRecord {
   id
   title
   value
+  displayTitle
 }

@@ -1,0 +1,266 @@
+---
+import type { CdaStructuredTextValue } from 'datocms-structured-text-utils';
+import LinkCard from '~/components/LinkCard/LinkCard.astro';
+import PaginationNav from '~/components/PaginationNav/PaginationNav.astro';
+import Text from '~/components/Text/Text.astro';
+import { datocmsRequest } from '~/lib/datocms';
+import type { PageListBlockFragment, PageListBlockPagesQuery } from '~/lib/datocms/types';
+import { getLocale } from '~/lib/i18n';
+import { getHref, type RecordRoute } from '~/lib/routing';
+import pagesQuery from './PageListBlock.pages.graphql';
+
+export interface Props {
+  block: PageListBlockFragment;
+  hostPageId?: string | null;
+}
+
+type PageCard = {
+  id: string;
+  title: string;
+  slug: string;
+  subtitle: string;
+  image: {
+    url: string;
+    alt: string;
+    width: number;
+    height: number;
+  } | null;
+};
+
+const PER_PAGE = 12;
+const { block, hostPageId = null } = Astro.props;
+const locale = getLocale();
+const queryParamKey = `pageList-${block.id}`;
+const sectionId = `page-list-${block.id}`;
+
+const rawPage = Astro.url.searchParams.get(queryParamKey);
+const parsed = rawPage ? Number.parseInt(rawPage, 10) : 1;
+const currentPage = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+
+function toPageCard(page: {
+  id: string;
+  title?: string | null;
+  pageTitle?: string | null;
+  slug: string;
+  subtitle?: string | null;
+  previewImage?: {
+    url: string;
+    alt?: string | null;
+    width?: number | null;
+    height?: number | null;
+  } | null;
+}): PageCard | null {
+  const title = page.pageTitle ?? page.title;
+  if (!page.slug || !title) return null;
+  return {
+    id: page.id,
+    title,
+    slug: page.slug,
+    subtitle: page.subtitle ?? '',
+    image: page.previewImage?.url
+      ? {
+        url: page.previewImage.url,
+        alt: page.previewImage.alt ?? '',
+        width: page.previewImage.width ?? 1,
+        height: page.previewImage.height ?? 1,
+      }
+      : null,
+  };
+}
+
+const pinnedPages = (block.pinned ?? [])
+  .map(toPageCard)
+  .filter((page): page is PageCard => page !== null);
+
+const pinnedIds = pinnedPages.map((page) => page.id);
+const excludeIds = [...new Set([
+  ...pinnedIds,
+  ...(hostPageId ? [hostPageId] : []),
+])];
+const excludeIdSet = new Set(excludeIds);
+
+const columns = block.columns ?? 3;
+const columnWidth = Math.round(1200 / columns);
+const vwWidth = Math.round(100 / Math.max(1, columns - 1));
+const sizes = `(min-width: 1200px) ${columnWidth}px, (min-width: 800px) ${vwWidth}vw, 90vw`;
+
+const pinnedCount = pinnedPages.length;
+const pageOffset = (currentPage - 1) * PER_PAGE;
+const pinnedOnPage = pinnedPages.slice(pageOffset, pageOffset + PER_PAGE);
+const taggedSlotsOnPage = PER_PAGE - pinnedOnPage.length;
+const taggedSkip = Math.max(0, pageOffset - pinnedCount);
+
+const fragmentTaggedPages = (block.tagFilter?._allReferencingPages ?? [])
+  .map(toPageCard)
+  .filter(
+    (page): page is PageCard =>
+      page !== null && !excludeIdSet.has(page.id),
+  )
+  .slice(0, taggedSlotsOnPage);
+
+type TagPageResult = NonNullable<PageListBlockPagesQuery['tag']>;
+let pagedTag: TagPageResult | null = null;
+let filteredMeta: { count: number } | null = null;
+
+if (block.tagFilter?.id && currentPage > 1 && taggedSlotsOnPage > 0) {
+  const result = await datocmsRequest<PageListBlockPagesQuery, false>({
+    query: pagesQuery,
+    variables: {
+      tagId: block.tagFilter.id,
+      locale,
+      first: taggedSlotsOnPage,
+      skip: taggedSkip,
+      excludeIds,
+    },
+  });
+  pagedTag = result.tag ?? null;
+}
+
+if (block.tagFilter?.id && excludeIds.length > 0) {
+  const result = await datocmsRequest<PageListBlockPagesQuery, false>({
+    query: pagesQuery,
+    variables: {
+      tagId: block.tagFilter.id,
+      locale,
+      first: 1,
+      skip: 0,
+      excludeIds,
+    },
+  });
+  filteredMeta = result.tag?._allReferencingPagesMeta ?? null;
+}
+
+let taggedCount = 0;
+if (currentPage > 1 && pagedTag?._allReferencingPagesMeta) {
+  taggedCount = pagedTag._allReferencingPagesMeta.count;
+} else if (filteredMeta) {
+  taggedCount = filteredMeta.count;
+} else if (block.tagFilter) {
+  const total = block.tagFilter._allReferencingPagesMeta?.count ?? 0;
+  taggedCount = Math.max(0, total - excludeIds.length);
+}
+
+const taggedPages: PageCard[] = currentPage > 1
+  ? (pagedTag?._allReferencingPages ?? [])
+    .map(toPageCard)
+    .filter((page): page is PageCard => page !== null)
+  : fragmentTaggedPages;
+
+const totalItems = pinnedCount + taggedCount;
+const displayPages = [...pinnedOnPage, ...taggedPages];
+const blockTitle = block.pageListBlockTitle
+  ?? (block as { title?: string | null }).title;
+const blockBody = block.pageListBlockBody
+  ?? (block as { body?: unknown }).body;
+const showSection = Boolean(
+  blockTitle ||
+  blockBody ||
+  displayPages.length > 0 ||
+  totalItems > PER_PAGE,
+);
+
+function pageHref(page: PageCard) {
+  return getHref({
+    locale,
+    record: {
+      __typename: 'PageRecord',
+      id: page.id,
+      title: page.title,
+      slug: page.slug,
+      parentPage: null,
+      _allSlugLocales: [{ locale, value: page.slug }],
+    } as RecordRoute,
+  });
+}
+
+function getPageHref(pageNumber: number) {
+  const url = new URL(Astro.url);
+  url.searchParams.set(queryParamKey, String(pageNumber));
+  url.hash = sectionId;
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+---
+
+{showSection && (
+  <section id={sectionId} class="pages-list grid block">
+    {blockTitle && <h2 class="pages-list__title h1">{blockTitle}</h2>}
+
+    {blockBody && (
+      <div class="pages-list__body">
+        <Text data={blockBody as CdaStructuredTextValue} />
+      </div>
+    )}
+
+    {displayPages.length > 0 && (
+      <ul class="pages-list__grid" style={`--max-columns: ${columns}`}>
+        {displayPages.map((page) => (
+          <li>
+            <LinkCard
+              internalLink={pageHref(page)}
+              image={page.image}
+              title={page.title}
+              body={page.subtitle}
+              sizes={sizes}
+            />
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {totalItems > PER_PAGE && (
+      <div class="pages-list__pagination">
+        <PaginationNav
+          totalItems={totalItems}
+          currentPage={currentPage}
+          perPage={PER_PAGE}
+          getPageHref={getPageHref}
+        />
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  .pages-list {
+    grid-column: var(--grid-page);
+  }
+
+  .pages-list__grid {
+    --grid-gap: var(--spacing-medium);
+    --grid-item--min-width: 16rem;
+    --gap-count: calc(var(--max-columns) - 1);
+    --total-gap-width: calc(var(--gap-count) * var(--grid-gap));
+    --grid-item--max-width: calc(
+      (100% - var(--total-gap-width)) / var(--max-columns)
+    );
+
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(max(var(--grid-item--min-width), var(--grid-item--max-width)), 1fr)
+    );
+    grid-gap: var(--grid-gap);
+  }
+
+  .pages-list__title {
+    margin-bottom: var(--spacing-medium);
+    text-align: center;
+  }
+
+  .pages-list__body {
+    margin-bottom: var(--spacing-larger);
+    margin-inline: auto;
+    text-align: center;
+    max-width: 40rem;
+  }
+
+  .pages-list :global(.link-card) {
+    height: 100%;
+  }
+
+  .pages-list__pagination {
+    margin-top: var(--spacing-larger);
+    display: flex;
+    justify-content: center;
+  }
+</style>

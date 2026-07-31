@@ -1,0 +1,75 @@
+---
+import type { SiteLocale } from '~/lib/datocms/schema';
+import { getLocale } from '~/lib/i18n';
+import { formatDate } from '~/lib/format-date';
+import { getBlogPostHref } from '~/lib/routing';
+import AppLink from '~/components/AppLink/AppLink.astro';
+
+export type BlogListItem = {
+  slug: string;
+  title: string;
+  date?: string | null;
+  authors?: Array<{
+    name: string;
+    image?: { url: string; alt?: string | null } | null;
+  }> | null;
+};
+
+interface Props {
+  items: BlogListItem[];
+}
+
+const { items } = Astro.props;
+const locale = getLocale() as SiteLocale;
+---
+
+<ul class="blogs-list">
+  {
+    items.map((item) => (
+      <li class="blogs-list__item">
+        <AppLink
+          class="blogs-list__link"
+          href={getBlogPostHref({ locale, record: item })}
+        >
+          {item.date && (
+            <time class="blogs-list__date body-small" datetime={item.date}>
+              {formatDate(item.date, locale)}
+            </time>
+          )}
+          <h3 class="h4 blogs-list__title">{item.title}</h3>
+          {(item.authors?.length ?? 0) > 0 && (
+            <p class="blogs-list__authors body-small">
+              {item.authors!.map((author) => author.name).join(', ')}
+            </p>
+          )}
+        </AppLink>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .blogs-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--spacing-large);
+  }
+
+  .blogs-list__link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+
+  .blogs-list__title {
+    color: var(--html-blue);
+    margin: var(--spacing-tiny) 0;
+  }
+
+  .blogs-list__date,
+  .blogs-list__authors {
+    color: var(--black);
+  }
+</style>

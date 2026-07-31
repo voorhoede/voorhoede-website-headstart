@@ -1,0 +1,57 @@
+---
+import { stripStega } from '@datocms/content-link';
+
+interface ImageLike {
+  url: string;
+  alt?: string | null;
+  width?: number | null;
+  height?: number | null;
+}
+
+interface Props {
+  image: ImageLike;
+  width?: number;
+  height?: number;
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  quality?: number;
+  class?: string;
+  modifiers?: Record<string, string | number>;
+}
+
+const {
+  image,
+  width,
+  height,
+  sizes,
+  loading = 'lazy',
+  quality = 80,
+  modifiers = {},
+  class: className,
+} = Astro.props;
+
+const url = stripStega(image.url);
+const w = width ?? image.width ?? undefined;
+const h = height ?? image.height ?? undefined;
+
+const params = new URLSearchParams({
+  auto: 'format,compress',
+  q: String(quality),
+  ...Object.fromEntries(
+    Object.entries(modifiers).map(([key, value]) => [key, String(value)]),
+  ),
+});
+if (w) params.set('w', String(w));
+
+const src = `${url}${url.includes('?') ? '&' : '?'}${params.toString()}`;
+---
+
+<img
+  class={className}
+  src={src}
+  alt={image.alt ?? ''}
+  width={w}
+  height={h}
+  sizes={sizes}
+  loading={loading}
+/>

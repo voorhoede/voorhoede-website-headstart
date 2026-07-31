@@ -1,0 +1,5 @@
+fragment GlossaryListBlock on GlossaryListRecord {
+  __typename
+  id
+  glossaryListTitle: title
+}

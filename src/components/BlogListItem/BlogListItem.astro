@@ -1,0 +1,196 @@
+---
+import DatoImage from '~/components/DatoImage/DatoImage.astro';
+import { formatDate } from '~/lib/format-date';
+import { getLocale } from '~/lib/i18n';
+import { getBlogPostHref } from '~/lib/routing';
+
+interface Author {
+  name: string;
+  image?: { url: string } | null;
+}
+
+interface BlogItem {
+  __typename?: string;
+  id?: string;
+  title: string;
+  slug: string;
+  date: string;
+  authors: Author[];
+}
+
+interface Props {
+  item: BlogItem;
+  large?: boolean;
+  pinned?: boolean;
+}
+
+const { item, large = false, pinned = false } = Astro.props;
+const locale = getLocale();
+const authors = item.authors.map((author) => author.name).join(', ');
+const formattedDate = formatDate({ date: item.date, locale, format: 'D MMM YYYY' });
+const href = getBlogPostHref({
+  locale,
+  record: { slug: item.slug },
+});
+const thumbSize = large ? 65 : 40;
+---
+
+<article class:list={['blog-list-item', { 'blog-list-item--large': large }]}>
+  {pinned && (
+    <span class="body-small blog-list-item__pin-badge">Pinned</span>
+  )}
+  <a href={href} lang="en">
+    <h3 class:list={['blog-list-item__title', 'font-html-blue', large ? 'h4' : 'body']}>
+      {item.title}
+    </h3>
+  </a>
+  <time datetime={item.date} class:list={['blog-list-item__time', large ? 'body' : 'body-small']}>
+    {formattedDate}
+  </time>
+  <div class="blog-list-item__content">
+    {item.authors.map((author) => (
+      author.image?.url && (
+        <div class="blog-list-item__image-container">
+          <DatoImage
+            class="blog-list-item__image"
+            image={{ url: author.image.url, alt: '' }}
+            width={thumbSize}
+            height={thumbSize}
+            quality={75}
+            modifiers={{ ar: '1:1', fit: 'crop', crop: 'faces', sat: -100 }}
+          />
+        </div>
+      )
+    ))}
+    <span class={large ? 'body' : 'body-small'}>by {authors}</span>
+  </div>
+</article>
+
+<style>
+  :root {
+    --blog-thumbnail-small: 40px;
+    --blog-thumbnail-large: 65px;
+  }
+
+  .blog-list-item {
+    position: relative;
+    margin-bottom: var(--spacing-medium);
+    transition: var(--animation-shift-transition);
+  }
+
+  .blog-list-item::before {
+    content: '';
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2px;
+    background: var(--very-dim);
+    height: 100%;
+  }
+
+  .blog-list-item:hover,
+  .blog-list-item:focus-within {
+    transform: var(--animation-shift-transform);
+  }
+
+  .blog-list-item:hover::before,
+  .blog-list-item:focus-within::before {
+    width: 3px;
+    background: var(--html-blue);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blog-list-item:hover,
+    .blog-list-item:focus-within {
+      transform: none;
+    }
+
+    .blog-list-item:hover::before,
+    .blog-list-item:focus-within::before {
+      width: 2px;
+      background: var(--very-dim);
+    }
+  }
+
+  .blog-list-item__pin-badge {
+    padding-left: var(--spacing-medium);
+  }
+
+  .blog-list-item__title {
+    padding-left: var(--spacing-medium);
+  }
+
+  .blog-list-item--large .blog-list-item__title {
+    margin-bottom: var(--spacing-small);
+  }
+
+  .blog-list-item__title::after {
+    z-index: var(--z-index-low);
+    content: '';
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+  }
+
+  .blog-list-item__time {
+    display: none;
+  }
+
+  .blog-list-item__content {
+    display: flex;
+    align-items: center;
+    padding-left: var(--spacing-medium);
+  }
+
+  .blog-list-item__image {
+    display: block;
+    object-fit: cover;
+    object-position: 0 0;
+    height: var(--blog-thumbnail-small);
+    width: var(--blog-thumbnail-small);
+    margin-right: var(--spacing-smaller);
+  }
+
+  .blog-list-item--large .blog-list-item__image {
+    height: var(--blog-thumbnail-large);
+    width: var(--blog-thumbnail-large);
+  }
+
+  .blog-list-item__image-container {
+    height: var(--blog-thumbnail-small);
+  }
+
+  .blog-list-item--large .blog-list-item__image-container {
+    height: var(--blog-thumbnail-large);
+  }
+
+  @media (min-width: 720px) {
+    .blog-list-item {
+      margin-bottom: var(--spacing-larger);
+      padding-left: 6.25rem;
+    }
+
+    .blog-list-item--large {
+      padding-left: 13.5rem;
+    }
+
+    .blog-list-item::before {
+      left: 6.25rem;
+    }
+
+    .blog-list-item--large::before {
+      left: 11.5rem;
+    }
+
+    .blog-list-item__time {
+      position: absolute;
+      display: block;
+      left: 0;
+      top: 0;
+    }
+  }
+</style>

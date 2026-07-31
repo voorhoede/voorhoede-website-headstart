@@ -1,0 +1,9 @@
+fragment TestimonialBlock on TestimonialBlockRecord {
+  __typename
+  id
+  author
+  company
+  quote
+  validated
+  fullwidth
+}

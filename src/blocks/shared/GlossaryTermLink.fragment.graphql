@@ -1,0 +1,8 @@
+fragment GlossaryTermLink on GlossaryTermRecord {
+  __typename
+  id
+  term
+  slug
+  question
+  definition
+}

@@ -1,88 +1,224 @@
 ---
 import type { ActionBlockFragment } from '~/lib/datocms/types';
+import { stripStega } from '@datocms/content-link';
 import Link from '~/components/Link/Link.astro';
 import LinkToRecord from '~/components/LinkToRecord/LinkToRecord.astro';
 import EmailLink from './EmailLink.astro';
 import PhoneLink from './PhoneLink.astro';
-import { stripStega } from '@datocms/content-link';
+
+export type ActionVariant = 'primary' | 'secondary' | 'text';
 
 export interface Props {
   block: ActionBlockFragment;
+  /** Overrides CMS style on every item when set. */
+  variant?: ActionVariant | null;
 }
-const { block } = Astro.props;
+
+const { block, variant: variantOverride = null } = Astro.props;
 const { items } = block;
 
-let hasPrimary = false;
-const actionClassList = (style: string) => {
-  const resolved = stripStega(style);
-  if (hasPrimary && resolved === 'primary') return ['action', 'action--secondary'];
-  if (resolved === 'primary') hasPrimary = true;
+const normalizeVariant = (style: string | null | undefined): ActionVariant => {
+  const resolved = style ? stripStega(style) : style;
+  if (resolved === 'secondary' || resolved === 'link') return 'secondary';
+  if (resolved === 'text') return 'text';
+  return 'primary';
+};
 
-  return ['action', `action--${resolved}`];
+const resolveVariant = (style: string | null | undefined): ActionVariant => {
+  return variantOverride ?? normalizeVariant(style);
+};
+
+const linkClasses = (variant: ActionVariant) => {
+  if (variant === 'text') return ['action-block__link', 'body'];
+  if (variant === 'secondary') {
+    return ['app-button', 'body', 'app-button--secondary'];
+  }
+  return ['app-button', 'body', 'app-button--primary', 'font-bold'];
 };
 ---
 
-<div class="action-block">
-  {
-    items.map((item) =>
-      item.__typename === 'InternalLinkRecord' ? (
-        <LinkToRecord
-          record={item.link}
-          class:list={actionClassList(item.style)}
-        >
-          {item.title}
-        </LinkToRecord>
-      ) : item.__typename === 'ExternalLinkRecord' ? (
-        <Link
-          href={item.url}
-          openInNewTab={item.openInNewTab}
-          class:list={actionClassList(item.style)}
-        >
-          {item.title}
-        </Link>
-      ) : item.__typename === 'EmailLinkRecord' ? (
-        <EmailLink
-          emailAddress={item.emailAddress}
-          emailSubject={item.emailSubject}
-          emailBody={item.emailBody}
-          class:list={actionClassList(item.style)}
-        >
-          {item.title}
-        </EmailLink>
-      ) : item.__typename === 'PhoneLinkRecord' ? (
-        <PhoneLink
-          action={item.action}
-          phoneNumber={item.phoneNumber}
-          text={item.text}
-          class:list={actionClassList(item.style)}
-        >
-          {item.title}
-        </PhoneLink>
-      ) : (
-        <Fragment />
-      )
-    )
-  }
-</div>
+{
+  items?.length ? (
+    <div class="action-block">
+      {items.map((item) => {
+        if (item.__typename === 'InternalLinkRecord') {
+          const variant = resolveVariant(item.internalLinkStyle);
+          const title = item.internalLinkTitle;
+          return (
+            <LinkToRecord record={item.link} class:list={linkClasses(variant)}>
+              {variant !== 'text' ? <span>{title}</span> : title}
+            </LinkToRecord>
+          );
+        }
+
+        if (item.__typename === 'ExternalLinkRecord') {
+          const variant = resolveVariant(item.externalLinkStyle);
+          const title = item.externalLinkTitle;
+          return (
+            <Link
+              href={item.url}
+              openInNewTab={item.openInNewTab}
+              class:list={linkClasses(variant)}
+            >
+              {variant !== 'text' ? <span>{title}</span> : title}
+            </Link>
+          );
+        }
+
+        if (item.__typename === 'EmailLinkRecord') {
+          const variant = resolveVariant(item.emailLinkStyle);
+          const title = item.emailLinkTitle;
+          return (
+            <EmailLink
+              emailAddress={item.emailAddress}
+              emailSubject={item.emailSubject}
+              emailBody={item.emailBody}
+              class:list={linkClasses(variant)}
+            >
+              {variant !== 'text' ? <span>{title}</span> : title}
+            </EmailLink>
+          );
+        }
+
+        if (item.__typename === 'PhoneLinkRecord') {
+          const variant = resolveVariant(item.phoneLinkStyle);
+          const title = item.phoneLinkTitle;
+          return (
+            <PhoneLink
+              action={item.action}
+              phoneNumber={item.phoneNumber}
+              text={item.text}
+              class:list={linkClasses(variant)}
+            >
+              {variant !== 'text' ? <span>{title}</span> : title}
+            </PhoneLink>
+          );
+        }
+
+        return null;
+      })}
+    </div>
+  ) : null
+}
 
 <style>
-  /* basic styling, can be replaced */
   .action-block {
     display: flex;
-    gap: 1em;
+    flex-wrap: wrap;
+    gap: var(--spacing-small);
   }
 
-  .action {
-    padding: 10px;
+  .action-block__link {
+    text-decoration: underline;
+  }
+</style>
+
+<style is:global>
+  :root {
+    --app-button-duration: 0.15s;
   }
 
-  .action--primary {
-    background: black;
-    color: white;
+  .app-button {
+    display: inline-block;
+    background: none;
+    border: 0;
+    text-align: center;
+    text-decoration: none;
+    line-height: 1.18;
+    white-space: nowrap;
+    cursor: pointer;
   }
 
-  .action--secondary {
-    border: 2px solid currentColor;
-    color: currentColor;
+  .app-button > span {
+    position: relative;
+    z-index: 2;
+  }
+
+  .app-button--primary {
+    position: relative;
+    color: var(--white);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    padding: 0.85rem 1.5rem 0.7rem 1.5rem;
+  }
+
+  .app-button--primary::before {
+    content: '';
+    z-index: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--html-blue);
+    border-radius: var(--border-radius);
+    transition: transform var(--app-button-duration);
+    transform: scaleX(1) scaleY(1);
+  }
+
+  .app-button--primary > span::after {
+    content: '\2192';
+    display: inline-block;
+    margin-left: 0.3em;
+    font-size: 1.2em;
+    line-height: 0.5;
+    vertical-align: middle;
+    transition: transform var(--app-button-duration);
+    transform: translateX(0);
+  }
+
+  .app-button--primary:hover::before,
+  .app-button--primary:focus::before {
+    transform: scaleX(1.05) scaleY(1.3);
+  }
+
+  .app-button--primary:hover > span::after,
+  .app-button--primary:focus > span::after {
+    transform: translateX(0.5em);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-button--primary:hover::before,
+    .app-button--primary:focus::before {
+      transform: none;
+    }
+  }
+
+  .app-button--secondary {
+    color: var(--html-blue);
+  }
+
+  .app-button--secondary::after {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 1px;
+    background-color: var(--html-blue);
+    transform: scaleX(1);
+    transform-origin: 0% 50%;
+    transition: var(--app-button-duration) transform ease-in-out;
+  }
+
+  .app-button--secondary:hover::after,
+  .app-button--secondary:focus::after,
+  .app-button--secondary:active::after {
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+  }
+
+  .app-button--secondary > span::after {
+    content: '\00a0\2192';
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-button--secondary::after {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 720px) {
+    .app-button--primary {
+      width: auto;
+    }
   }
 </style>

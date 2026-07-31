@@ -1,8 +1,16 @@
-import type { FileRouteFragment, HomeRouteFragment, PageRouteFragment } from '~/lib/datocms/types';
+import type {
+  BlogPostRouteFragment,
+  EventRouteFragment,
+  FileRouteFragment,
+  HomeRouteFragment,
+  PageRouteFragment,
+  PersonRouteFragment,
+} from '~/lib/datocms/types';
 import type { SiteLocale } from '~/lib/datocms/schema';
 import { getLocale } from '~/lib/i18n';
 import { getPagePath, type PageRouteWithParents } from './page';
 import { getFileHref } from './file';
+import { getBlogPostHref, getEventHref, getPersonHref } from './record-href';
 
 export type PageUrl = {
   locale: SiteLocale,
@@ -10,11 +18,22 @@ export type PageUrl = {
 };
 
 export type RecordRoute =
+  | BlogPostRouteFragment
+  | EventRouteFragment
   | FileRouteFragment
   | HomeRouteFragment
-  | PageRouteFragment;
+  | PageRouteFragment
+  | PersonRouteFragment;
 
 export { getFileHref } from './file';
+export {
+  getBlogHref,
+  getBlogPageHref,
+  getBlogPostHref,
+  getBlogTagHref,
+  getEventHref,
+  getPersonHref,
+} from './record-href';
 export { formatBreadcrumb, type Breadcrumb } from './lib/breadcrumbs';
 export { getSlugFromPath } from './lib/slug';
 export { htmlToMarkdownPath, isMarkdownApiPath, markdownToHtmlPath } from './markdown';
@@ -45,6 +64,15 @@ export const getHref = (
   }
   if (record.__typename === 'PageRecord') {
     return getPageHref({ locale, record });
+  }
+  if (record.__typename === 'BlogPostRecord') {
+    return getBlogPostHref({ locale, record });
+  }
+  if (record.__typename === 'EventRecord') {
+    return getEventHref({ locale, record });
+  }
+  if (record.__typename === 'PersonRecord') {
+    return getPersonHref({ locale, record });
   }
   return homeUrl;
 };

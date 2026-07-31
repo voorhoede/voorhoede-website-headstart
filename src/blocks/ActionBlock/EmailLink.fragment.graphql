@@ -1,9 +1,9 @@
 fragment EmailLink on EmailLinkRecord {
   __typename
   id
-  title
+  emailLinkTitle: title
   emailAddress
   emailSubject
   emailBody
-  style
+  emailLinkStyle: style
 }

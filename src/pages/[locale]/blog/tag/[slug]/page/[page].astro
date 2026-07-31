@@ -1,0 +1,144 @@
+---
+import Layout from '~/layouts/Default.astro';
+import PageHeader from '~/components/PageHeader/PageHeader.astro';
+import TagList from '~/components/TagList/TagList.astro';
+import BlogsList from '~/components/BlogsList/BlogsList.astro';
+import PaginationNav from '~/components/PaginationNav/PaginationNav.astro';
+import { datocmsRequest } from '~/lib/datocms';
+import type { BlogQuery, BlogTagIdQuery, BlogTagQuery } from '~/lib/datocms/types';
+import { isLocale, locales, t } from '~/lib/i18n';
+import {
+  getBlogTagHref,
+  type PageUrl,
+} from '~/lib/routing';
+import blogQuery from '../../../_blog.query.graphql';
+import tagIdQuery from '../../../_tagId.query.graphql';
+import tagQuery from '../../../_tag.query.graphql';
+
+const PER_PAGE = 20;
+
+export async function getStaticPaths() {
+  return [];
+}
+
+const { locale, slug, page: pageParam } = Astro.params;
+if (!isLocale(locale) || !slug) {
+  return Astro.rewrite('/404/');
+}
+
+const currentPage = Number.parseInt(pageParam ?? '1', 10);
+if (!Number.isFinite(currentPage) || currentPage < 1) {
+  return Astro.rewrite(`/404/?locale=${locale}`);
+}
+
+if (currentPage === 1 && Astro.url.pathname.includes('/page/')) {
+  return Astro.redirect(getBlogTagHref({ locale, slug }));
+}
+
+const { tag: tagRef } = await datocmsRequest<BlogTagIdQuery>({
+  query: tagIdQuery,
+  variables: { locale, slug },
+});
+
+if (!tagRef?.id) {
+  return Astro.rewrite(`/404/?locale=${locale}`);
+}
+
+const skip = (currentPage - 1) * PER_PAGE;
+const [{ page, items, itemsMeta, tags }, { tag }] = await Promise.all([
+  datocmsRequest<BlogQuery>({
+    query: blogQuery,
+    variables: {
+      locale,
+      skip,
+      first: PER_PAGE,
+      tagFilter: { anyIn: [tagRef.id] },
+    },
+  }),
+  datocmsRequest<BlogTagQuery>({
+    query: tagQuery,
+    variables: { tagId: tagRef.id },
+  }),
+]);
+
+if (!page || !tag) {
+  return Astro.rewrite(`/404/?locale=${locale}`);
+}
+
+if (currentPage > 1 && (items?.length ?? 0) === 0) {
+  return Astro.rewrite(`/404/?locale=${locale}`);
+}
+
+const pageUrls = locales.map((loc) => {
+  const localizedSlug =
+    tag.i18nSlugs?.find((entry) => entry.locale === loc)?.value ?? slug;
+  return {
+    locale: loc,
+    pathname: getBlogTagHref({ locale: loc, slug: localizedSlug, page: currentPage }),
+  };
+}) as PageUrl[];
+
+const seoMetaTags = tag._seoMetaTags?.length
+  ? tag._seoMetaTags
+  : (page._seoMetaTags ?? []);
+---
+
+<Layout pageUrls={pageUrls} seoMetaTags={seoMetaTags}>
+  <div class="page-blog">
+    <PageHeader
+      heading="byline"
+      byline={page.title ?? t('blog')}
+      headline={tag.title ?? ''}
+    />
+
+    <section id="blog-container" class="page-blog-container grid">
+      <h2 class="a11y-sr-only">{t('blog_overview')}</h2>
+
+      {
+        tag.description && (
+          <div class="page-blog__text">
+            <p class="testimonial">{tag.description}</p>
+          </div>
+        )
+      }
+
+      {
+        (tags?.length ?? 0) > 0 && (
+          <nav class="page-blog__tags" aria-label={t('tags')}>
+            <TagList items={tags ?? []} activeSlug={tag.slug ?? slug} />
+          </nav>
+        )
+      }
+
+      <BlogsList items={items ?? []} />
+
+      <PaginationNav
+        totalItems={itemsMeta?.count ?? 0}
+        currentPage={currentPage}
+        perPage={PER_PAGE}
+        getPageHref={(p) => getBlogTagHref({ locale, slug, page: p })}
+      />
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .page-blog-container {
+    padding-bottom: var(--spacing-larger);
+  }
+
+  .page-blog__text,
+  .page-blog__tags,
+  :global(.blogs-list),
+  :global(.pagination-nav) {
+    grid-column: var(--grid-content);
+  }
+
+  .page-blog__text {
+    margin-bottom: var(--spacing-medium);
+  }
+
+  .page-blog__tags {
+    margin-bottom: var(--spacing-large);
+  }
+</style>

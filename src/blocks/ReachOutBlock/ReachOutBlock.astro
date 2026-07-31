@@ -1,0 +1,202 @@
+---
+import type { CdaStructuredTextValue } from 'datocms-structured-text-utils';
+import { stripStega } from '@datocms/content-link';
+import ActionBlock from '~/blocks/ActionBlock/ActionBlock.astro';
+import ContactForm from '~/components/ContactForm/ContactForm.astro';
+import DatoImage from '~/components/DatoImage/DatoImage.astro';
+import NewsletterForm from '~/components/NewsletterForm/NewsletterForm.astro';
+import Text from '~/components/Text/Text.astro';
+import type { ReachOutBlockFragment } from '~/lib/datocms/types';
+
+export interface Props {
+  block: ReachOutBlockFragment;
+}
+
+const { block } = Astro.props;
+const formType = stripStega(block.formType);
+const title = block.reachOutBlockTitle ?? (block as { title?: string | null }).title;
+const rawBody = block.reachOutBlockBody ?? (block as { body?: unknown }).body;
+const structuredBody = rawBody
+  ? (rawBody as unknown as CdaStructuredTextValue)
+  : null;
+const isContactForm = formType === 'contact';
+const isNewsletterForm = formType === 'newsletter';
+const isPersonLayout = formType === 'none' && Boolean(block.contactPerson);
+const itemContentIsFullWidth = isContactForm || isNewsletterForm;
+---
+
+<section class="reach-out-block block grid">
+  <div
+    class:list={[
+      'reach-out-block__content',
+      { 'reach-out-block__content--full-width': itemContentIsFullWidth },
+    ]}
+  >
+    {structuredBody && isContactForm && (
+      <div class="reach-out-block__body body-big">
+        <Text data={structuredBody} />
+      </div>
+    )}
+
+    {isContactForm && (
+      <ContactForm
+        contactPerson={block.contactPerson ?? undefined}
+        title={title || 'Let\'s discuss'}
+      >
+        {block.cta && <ActionBlock block={block.cta} />}
+      </ContactForm>
+    )}
+
+    {isNewsletterForm && (
+      <NewsletterForm title={title || undefined}>
+        {structuredBody && <Text slot="body" data={structuredBody} />}
+        {block.cta && <ActionBlock block={block.cta} />}
+      </NewsletterForm>
+    )}
+
+    {!isContactForm && !isNewsletterForm && isPersonLayout && block.contactPerson && (
+      <div class="reach-out-block__person">
+        <div class="reach-out-block__image">
+          <DatoImage
+            image={block.contactPerson.image}
+            width={200}
+            height={200}
+            loading="eager"
+            quality={75}
+          />
+        </div>
+        <div>
+          {title && <h2 class="reach-out-block__title h4">{title}</h2>}
+          {structuredBody && (
+            <div class="reach-out-block__body body-big">
+              <Text data={structuredBody} />
+            </div>
+          )}
+          {block.cta && (
+            <div class="reach-out-block__ctas">
+              <ActionBlock block={block.cta} />
+            </div>
+          )}
+        </div>
+      </div>
+    )}
+
+    {!isContactForm && !isNewsletterForm && !isPersonLayout && (
+      <div class="reach-out-block__text">
+        {title && <h2 class="reach-out-block__heading h3">{title}</h2>}
+        {structuredBody && (
+          <div class="rich-text body-big list reach-out-block__body">
+            <Text data={structuredBody} />
+          </div>
+        )}
+        {block.cta && (
+          <div class="reach-out-block__ctas">
+            <ActionBlock block={block.cta} />
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .reach-out-block {
+    position: relative;
+    grid-column: var(--grid-page);
+  }
+
+  .reach-out-block__content--full-width {
+    grid-column: var(--grid-page);
+  }
+
+  .reach-out-block__content {
+    padding-top: var(--spacing-large);
+    padding-bottom: var(--spacing-big);
+  }
+
+  .reach-out-block :global(.newsletter-form) {
+    padding: 0;
+  }
+
+  .reach-out-block__text {
+    text-align: center;
+  }
+
+  .reach-out-block__heading {
+    margin-bottom: var(--spacing-medium);
+  }
+
+  .reach-out-block__body {
+    margin-top: 0;
+    margin-bottom: var(--spacing-large);
+  }
+
+  .reach-out-block__content > .reach-out-block__body {
+    padding-inline: var(--grid-margin);
+  }
+
+  @media (min-width: 720px) {
+    .reach-out-block__content > .reach-out-block__body {
+      padding-inline: calc(2 * var(--grid-margin));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .reach-out-block__content > .reach-out-block__body {
+      padding-inline: calc(3 * var(--grid-margin));
+    }
+  }
+
+  .reach-out-block__person {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(var(--spacing-medium), 8%, var(--spacing-larger));
+  }
+
+  .reach-out-block__title {
+    margin-bottom: var(--spacing-tiny);
+  }
+
+  .reach-out-block__image {
+    width: 200px;
+    height: 200px;
+    align-self: center;
+    overflow: hidden;
+    border-radius: 50%;
+  }
+
+  .reach-out-block__image > :global(*) {
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .reach-out-block__person .reach-out-block__body {
+    margin-bottom: var(--spacing-small);
+    max-width: 55ch;
+  }
+
+  .reach-out-block__ctas {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-small);
+  }
+
+  @media (min-width: 600px) {
+    .reach-out-block__person {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .reach-out-block__image {
+      flex-shrink: 0;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .reach-out-block__person {
+      grid-column-start: 8;
+      grid-column-end: 47;
+    }
+  }
+</style>

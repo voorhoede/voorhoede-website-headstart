@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'vitest';
-import type { PageRouteFragment } from '~/lib/datocms/types';
 import type { SiteLocale } from '~/lib/datocms/schema';
 import { getLocalizedSlug, getSlugFromPath } from './slug';
 
-const mockLocales = ['en', 'nl'] as SiteLocale[];
+const mockLocales = ['en'] as SiteLocale[];
 const pageSlugs = {
   en: 'example-page',
-  nl: 'voorbeeld-pagina'
-} as Record<string, string> as Record<SiteLocale, string>; // type assertion so test locales can be different from project locales.
+} as Record<SiteLocale, string>;
 
-const record: PageRouteFragment = {
-  __typename: 'PageRecord',
+const record = {
+  __typename: 'PageRecord' as const,
   id: '123',
   title: 'Example Page',
   slug: 'example-page',
@@ -26,6 +24,14 @@ describe('getLocalizedSlug', () => {
       const slug = getLocalizedSlug({ locale, record });
       expect(slug).toBe(pageSlugs[locale]);
     });
+  });
+
+  test('falls back to non-localized slug when locale entry is missing', () => {
+    const slug = getLocalizedSlug({
+      locale: 'en',
+      record: { slug: 'fallback-slug' },
+    });
+    expect(slug).toBe('fallback-slug');
   });
 });
 

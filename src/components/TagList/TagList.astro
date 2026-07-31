@@ -1,0 +1,63 @@
+---
+import type { SiteLocale } from '~/lib/datocms/schema';
+import { getLocale } from '~/lib/i18n';
+import { getBlogTagHref } from '~/lib/routing';
+import AppLink from '~/components/AppLink/AppLink.astro';
+
+export type TagItem = {
+  id: string;
+  title: string;
+  slug: string;
+};
+
+interface Props {
+  items: TagItem[];
+  activeSlug?: string;
+}
+
+const { items, activeSlug } = Astro.props;
+const locale = getLocale() as SiteLocale;
+---
+
+<ul class="tag-list">
+  {
+    items.map((item) => (
+      <li class="tag-list__item">
+        <AppLink
+          class:list={[
+            'tag-list__link',
+            'body-small',
+            activeSlug === item.slug && 'tag-list__link--active',
+          ]}
+          href={getBlogTagHref({ locale, slug: item.slug })}
+          aria-current={activeSlug === item.slug ? 'page' : undefined}
+        >
+          {item.title}
+        </AppLink>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-smaller);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tag-list__link {
+    text-decoration: none;
+    color: var(--html-blue);
+    border-bottom: 1px solid transparent;
+  }
+
+  .tag-list__link:hover,
+  .tag-list__link:focus,
+  .tag-list__link--active {
+    border-bottom-color: var(--html-blue);
+  }
+</style>

@@ -1,0 +1,46 @@
+#import '~/blocks/shared/StructuredTextBody.fragment.graphql'
+
+fragment BlogListBlock on BlogListBlockRecord {
+  __typename
+  id
+  blogListBlockTitle: title
+  itemSize
+  description {
+    value
+    links {
+      ...StructuredTextBodyLinks
+    }
+    blocks {
+      ...StructuredTextBodyBlocks
+    }
+    inlineBlocks {
+      ...StructuredTextBodyInlineBlocks
+    }
+  }
+  items {
+    __typename
+    id
+    blogPostTitle: title
+    slug
+    blogPostDate: date
+    authors {
+      name
+      image {
+        url
+      }
+    }
+  }
+  pinnedItems {
+    __typename
+    id
+    blogPostTitle: title
+    slug
+    blogPostDate: date
+    authors {
+      name
+      image {
+        url
+      }
+    }
+  }
+}

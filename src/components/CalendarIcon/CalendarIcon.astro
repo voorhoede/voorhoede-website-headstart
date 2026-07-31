@@ -1,0 +1,95 @@
+---
+import { formatDate } from '~/lib/format-date';
+import { getLocale } from '~/lib/i18n';
+
+interface Props {
+  date: string;
+  fill?: 'blue' | 'yellow' | 'dim' | 'none';
+}
+
+const { date, fill = 'none' } = Astro.props;
+const locale = getLocale();
+const dateObject = new Date(date);
+const day = dateObject.getDate();
+const month = formatDate({ date: dateObject, locale, format: 'MMM' });
+---
+
+<time
+  class:list={[
+    'calendar-icon',
+    fill === 'blue' && 'calendar-icon--blue',
+    fill === 'yellow' && 'calendar-icon--yellow',
+    fill === 'dim' && 'calendar-icon--dim',
+  ]}
+  datetime={date}
+  aria-label={`${day} ${month}`}
+>
+  <span aria-hidden="true" class="calendar-icon__day font-bold">{day}</span>
+  <span aria-hidden="true" class="calendar-icon__month">{month}</span>
+</time>
+
+<style>
+  .calendar-icon {
+    display: block;
+    position: relative;
+    width: 3.75rem;
+    max-height: 3.75rem;
+    padding: var(--spacing-tiny) 0;
+    font-family: var(--font-sans);
+    text-align: center;
+    border: 3px solid var(--html-blue);
+    color: var(--html-blue);
+  }
+
+  .calendar-icon::before,
+  .calendar-icon::after {
+    content: '';
+    position: absolute;
+    top: -60px;
+    width: 2px;
+    height: 64px;
+    border-radius: 1px;
+    background-color: var(--html-blue);
+  }
+
+  .calendar-icon::before {
+    left: 8px;
+  }
+
+  .calendar-icon::after {
+    right: 8px;
+  }
+
+  .calendar-icon--blue {
+    background-color: var(--html-blue);
+    border: none;
+    color: var(--white);
+  }
+
+  .calendar-icon--dim {
+    background-color: var(--dim);
+    border: none;
+    color: var(--white);
+  }
+
+  .calendar-icon--dim::before,
+  .calendar-icon--dim::after {
+    background-color: var(--dim);
+  }
+
+  .calendar-icon--yellow {
+    background-color: var(--brand-yellow);
+    border: none;
+  }
+
+  .calendar-icon--yellow::before,
+  .calendar-icon--yellow::after {
+    background-color: var(--brand-yellow);
+  }
+
+  .calendar-icon__day,
+  .calendar-icon__month {
+    display: block;
+    line-height: 1.2;
+  }
+</style>

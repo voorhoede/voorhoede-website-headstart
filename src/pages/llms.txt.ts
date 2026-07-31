@@ -59,8 +59,8 @@ export const GET: APIRoute = async (context) => {
     llmsTxt({
       siteName: site.globalSeo?.siteName ?? '',
       siteSummary: site.globalSeo?.fallbackSeo?.description ?? '',
-      intro: app?.llmsIntro ?? '',
-      allowAiBots: Boolean(app?.allowAiBots),
+      intro: '',
+      allowAiBots: true,
       items,
     }),
     { headers: { 'content-type': 'text/plain; charset=utf-8' } },

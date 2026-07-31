@@ -1,0 +1,89 @@
+---
+import DatoImage from '~/components/DatoImage/DatoImage.astro';
+import type { LogoGridBlockFragment } from '~/lib/datocms/types';
+
+export interface Props {
+  block: LogoGridBlockFragment;
+}
+
+const { block } = Astro.props;
+
+type LogoCustomData = { pageUrl?: string };
+
+function pageUrl(customData: unknown): string | undefined {
+  if (!customData || typeof customData !== 'object') return undefined;
+  return (customData as LogoCustomData).pageUrl;
+}
+---
+
+<section class="logo-grid grid">
+  <h2 class="logo-grid__title h3">
+    {block.logoGridTitle ?? (block as { title?: string }).title}
+  </h2>
+  <ul class="logo-grid__list">
+    {block.logos.map((logo) => {
+      const href = pageUrl(logo.customData);
+      return (
+        <li class="logo-grid__item">
+          {href ? (
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              <DatoImage
+                class="logo-grid__image"
+                image={logo}
+                width={280}
+                height={80}
+              />
+            </a>
+          ) : (
+            <DatoImage
+              class="logo-grid__image"
+              image={logo}
+              width={280}
+              height={80}
+            />
+          )}
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<style>
+  .logo-grid {
+    --logo-grid-columns: 2;
+    grid-column-end: var(--grid-page-end);
+    grid-column-start: var(--grid-page-start);
+  }
+
+  .logo-grid__title {
+    margin-bottom: var(--spacing-larger);
+    text-align: center;
+  }
+
+  .logo-grid__list {
+    display: grid;
+    grid-template-columns: repeat(var(--logo-grid-columns), minmax(0, 1fr));
+    row-gap: var(--spacing-medium);
+    column-gap: var(--spacing-tiny);
+  }
+
+  .logo-grid__item {
+    width: auto;
+  }
+
+  .logo-grid__image {
+    object-fit: contain;
+  }
+
+  @media (min-width: 600px) {
+    .logo-grid {
+      --logo-grid-columns: 4;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .logo-grid__title {
+      margin-bottom: var(--spacing-big);
+    }
+  }
+</style>

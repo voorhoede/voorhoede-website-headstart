@@ -1,0 +1,70 @@
+---
+import DatoImage from '~/components/DatoImage/DatoImage.astro';
+import type { GalleryBlockFragment } from '~/lib/datocms/types';
+
+export interface Props {
+  block: GalleryBlockFragment;
+}
+
+const { block } = Astro.props;
+---
+
+<section class="gallery-block grid">
+  {(block.galleryBlockTitle ?? (block as { title?: string | null }).title) && (
+    <h2 class="gallery-block__title h3">
+      {block.galleryBlockTitle ?? (block as { title?: string | null }).title}
+    </h2>
+  )}
+  <div class="gallery-block__images">
+    {block.images.map((image) => (
+      <DatoImage
+        class="gallery-block__image"
+        image={image}
+        sizes="(min-width: 1100px) 650px, 45vw"
+      />
+    ))}
+  </div>
+</section>
+
+<style>
+  .gallery-block__title {
+    grid-column: var(--grid-content);
+    margin-bottom: var(--spacing-medium);
+    text-align: center;
+  }
+
+  .gallery-block__images {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: var(--grid-full);
+  }
+
+  .gallery-block__image {
+    flex-grow: 1;
+    flex-basis: 50%;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (min-width: 720px) {
+    .gallery-block__images {
+      margin-left: calc(-1 * var(--spacing-big));
+      margin-right: calc(-1 * var(--spacing-big));
+    }
+
+    .gallery-block__image {
+      flex-basis: 33%;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .gallery-block__images {
+      margin-left: calc(-2 * var(--spacing-bigger));
+      margin-right: calc(-2 * var(--spacing-bigger));
+    }
+
+    .gallery-block__image {
+      flex-basis: 25%;
+    }
+  }
+</style>

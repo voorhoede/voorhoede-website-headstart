@@ -1,15 +1,6 @@
 query App {
   app {
-    allowAiBots
-    openPageInLlmPrompt
-    openPageInLlmOption {
-      __typename
-      id
-      title
-      url
-      openInNewTab
-      style
-    }
+    id
   }
   site: _site {
     noIndex

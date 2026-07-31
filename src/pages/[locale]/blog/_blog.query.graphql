@@ -1,0 +1,65 @@
+query Blog(
+  $locale: SiteLocale!
+  $skip: IntType
+  $first: IntType
+  $tagFilter: LinksFilter
+) {
+  page: page(locale: $locale, filter: { slug: { eq: "blog" } }) {
+    title
+    subtitle
+    _seoMetaTags {
+      attributes
+      content
+      tag
+    }
+    seo {
+      title
+      description
+      image {
+        url
+        alt
+        width
+        height
+      }
+    }
+  }
+  items: allBlogPosts(
+    first: $first
+    skip: $skip
+    locale: $locale
+    orderBy: _firstPublishedAt_DESC
+    filter: {
+      isArchived: { eq: "false" }
+      tags: $tagFilter
+      _locales: { allIn: [$locale] }
+    }
+  ) {
+    slug
+    title
+    date: _firstPublishedAt
+    authors {
+      name
+      image {
+        url
+        alt
+        width
+        height
+      }
+    }
+  }
+  itemsMeta: _allBlogPostsMeta(
+    locale: $locale
+    filter: {
+      isArchived: { eq: "false" }
+      tags: $tagFilter
+      _locales: { allIn: [$locale] }
+    }
+  ) {
+    count
+  }
+  tags: allTags(locale: $locale, filter: { category: { eq: "topic" } }) {
+    id
+    title
+    slug
+  }
+}

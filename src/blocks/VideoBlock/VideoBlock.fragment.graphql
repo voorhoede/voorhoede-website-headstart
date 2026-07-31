@@ -1,12 +1,21 @@
 fragment VideoBlock on VideoBlockRecord {
+  __typename
   id
+  videoBlockTitle: title
+  autoplay
+  mute
+  loop
   videoAsset {
     video {
+      muxPlaybackId
+      title: alt
+      width
+      height
+      blurUpThumb
       duration
       framerate
       mp4Url
       muxAssetId
-      muxPlaybackId
       streamingUrl
       thumbnailUrl(format: jpg)
     }
@@ -15,10 +24,6 @@ fragment VideoBlock on VideoBlockRecord {
     alt
     title
   }
-  title
-  autoplay
-  mute
-  loop
   tracks {
     title
     locale

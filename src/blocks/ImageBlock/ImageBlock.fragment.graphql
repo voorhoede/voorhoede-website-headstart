@@ -1,11 +1,16 @@
 fragment ImageBlock on ImageBlockRecord {
+  __typename
   id
+  caption
+  captionPosition
+  fullWidth
   image {
+    url
     alt
-    title
     width
     height
-    url
+    author
+    title
     responsiveImage {
       base64
     }

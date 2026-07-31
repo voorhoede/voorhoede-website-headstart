@@ -1,0 +1,37 @@
+#import '~/blocks/ActionBlock/ActionBlock.fragment.graphql'
+#import '~/blocks/ImageBlock/ImageBlock.fragment.graphql'
+#import '~/blocks/VideoBlock/VideoBlock.fragment.graphql'
+#import '~/blocks/VideoEmbedBlock/VideoEmbedBlock.fragment.graphql'
+#import '~/blocks/IconBlock/IconBlock.fragment.graphql'
+#import '~/blocks/VariableBlock/VariableBlock.fragment.graphql'
+#import './StructuredTextLinks.fragment.graphql'
+
+fragment StructuredTextBodyLinks on RecordInterface {
+  ...StructuredTextLinks
+}
+
+fragment StructuredTextBodyBlocks on RecordInterface {
+  __typename
+  ... on ActionBlockRecord {
+    ...ActionBlock
+  }
+  ... on ImageBlockRecord {
+    ...ImageBlock
+  }
+  ... on VideoBlockRecord {
+    ...VideoBlock
+  }
+  ... on VideoEmbedBlockRecord {
+    ...VideoEmbedBlock
+  }
+}
+
+fragment StructuredTextBodyInlineBlocks on RecordInterface {
+  __typename
+  ... on IconBlockRecord {
+    ...IconBlock
+  }
+  ... on VariableBlockRecord {
+    ...VariableBlock
+  }
+}

@@ -1,0 +1,13 @@
+fragment GalleryBlock on GalleryBlockRecord {
+  __typename
+  id
+  galleryBlockTitle: title
+  gallery
+  images {
+    id
+    url
+    alt
+    width
+    height
+  }
+}

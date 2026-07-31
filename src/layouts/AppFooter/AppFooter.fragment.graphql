@@ -1,0 +1,129 @@
+#import '~/lib/routing/BlogPostRoute.fragment.graphql'
+#import '~/lib/routing/EventRoute.fragment.graphql'
+#import '~/lib/routing/HomeRoute.fragment.graphql'
+#import '~/lib/routing/PageRoute.fragment.graphql'
+#import '~/blocks/ActionBlock/EmailLink.fragment.graphql'
+#import '~/blocks/ActionBlock/PhoneLink.fragment.graphql'
+
+fragment AppFooter on AppRecord {
+  footerItems {
+    ... on MenuItemInternalRecord {
+      ...FooterMenuItemInternal
+    }
+    ... on MenuItemExternalRecord {
+      ...FooterMenuItemExternal
+    }
+    ... on MenuItemGroupRecord {
+      ...FooterMenuItemGroup
+    }
+  }
+  socials {
+    ... on SocialRecord {
+      id
+      url
+      icon {
+        name
+        title
+      }
+    }
+  }
+  certificates {
+    ... on MenuItemInternalRecord {
+      ...FooterMenuItemInternal
+    }
+    ... on MenuItemExternalRecord {
+      ...FooterMenuItemExternal
+    }
+  }
+  legalItems {
+    ... on VariableBlockRecord {
+      id
+      variable {
+        title
+        value
+        displayTitle
+      }
+    }
+  }
+  privacy {
+    ... on ExternalLinkRecord {
+      id
+      title
+      url
+    }
+  }
+}
+
+fragment FooterMenuItemInternal on MenuItemInternalRecord {
+  __typename
+  id
+  footerInternalTitle: title
+  footerInternalStyle: style
+  image {
+    url
+    alt
+    width
+    height
+  }
+  footerInternalLink: link {
+    __typename
+    ... on HomePageRecord {
+      ...HomeRoute
+    }
+    ... on PageRecord {
+      ...PageRoute
+    }
+    ... on BlogPostRecord {
+      ...BlogPostRoute
+    }
+    ... on EventRecord {
+      ...EventRoute
+    }
+  }
+}
+
+fragment FooterMenuItemExternal on MenuItemExternalRecord {
+  __typename
+  id
+  footerExternalTitle: title
+  footerExternalStyle: style
+  footerExternalLink: link
+  image {
+    url
+    alt
+    width
+    height
+  }
+}
+
+fragment FooterMenuItemContact on MenuItemContactRecord {
+  __typename
+  id
+  footerContactTitle: title
+  footerContactStyle: style
+  contact {
+    ... on PhoneLinkRecord {
+      ...PhoneLink
+    }
+    ... on EmailLinkRecord {
+      ...EmailLink
+    }
+  }
+}
+
+fragment FooterMenuItemGroup on MenuItemGroupRecord {
+  __typename
+  id
+  footerGroupTitle: title
+  items {
+    ... on MenuItemInternalRecord {
+      ...FooterMenuItemInternal
+    }
+    ... on MenuItemExternalRecord {
+      ...FooterMenuItemExternal
+    }
+    ... on MenuItemContactRecord {
+      ...FooterMenuItemContact
+    }
+  }
+}

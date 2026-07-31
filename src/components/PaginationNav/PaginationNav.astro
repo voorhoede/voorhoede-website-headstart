@@ -1,0 +1,57 @@
+---
+import { t } from '~/lib/i18n';
+import AppLink from '~/components/AppLink/AppLink.astro';
+
+interface Props {
+  totalItems: number;
+  currentPage: number;
+  perPage: number;
+  getPageHref: (_page: number) => string;
+}
+
+const { totalItems, currentPage, perPage, getPageHref } = Astro.props;
+const totalPages = Math.ceil(totalItems / perPage);
+---
+
+{
+  totalPages > 1 && (
+    <nav class="pagination-nav" aria-label={t('pagination')}>
+      <ul class="pagination-nav__list">
+        {currentPage > 1 && (
+          <li>
+            <AppLink class="pagination-nav__link body-small" href={getPageHref(currentPage - 1)}>
+              ← {t('previous')}
+            </AppLink>
+          </li>
+        )}
+        <li class="pagination-nav__status body-small">
+          {t('page_of', { current: currentPage, total: totalPages })}
+        </li>
+        {currentPage < totalPages && (
+          <li>
+            <AppLink class="pagination-nav__link body-small" href={getPageHref(currentPage + 1)}>
+              {t('next')} →
+            </AppLink>
+          </li>
+        )}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .pagination-nav__list {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-medium);
+    list-style: none;
+    margin: var(--spacing-large) 0 0;
+    padding: 0;
+  }
+
+  .pagination-nav__link {
+    color: var(--html-blue);
+    text-decoration: none;
+  }
+</style>

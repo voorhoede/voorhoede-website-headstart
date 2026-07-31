@@ -1,0 +1,47 @@
+---
+import type { CdaStructuredTextValue } from 'datocms-structured-text-utils';
+import BlogsList from '~/components/BlogsList/BlogsList.astro';
+import Text from '~/components/Text/Text.astro';
+import type { BlogListBlockFragment } from '~/lib/datocms/types';
+
+export interface Props {
+  block: BlogListBlockFragment;
+}
+
+const { block } = Astro.props;
+const title = block.blogListBlockTitle ?? (block as { title?: string }).title;
+const toBlogItem = (item: (typeof block.items)[number]) => ({
+  slug: item.slug,
+  title: item.blogPostTitle ?? (item as { title?: string }).title ?? '',
+  date: item.blogPostDate ?? (item as { date?: string | null }).date,
+  authors: item.authors,
+});
+const items = (block.items ?? []).map(toBlogItem);
+const pinnedItems = (block.pinnedItems ?? []).map(toBlogItem);
+---
+
+<section class="blog-list-block grid">
+  <h2 class="blog-list-block__title h3">{title}</h2>
+
+  {block.description && (
+    <div class="blog-list-block__description body">
+      <Text data={block.description as CdaStructuredTextValue} />
+    </div>
+  )}
+
+  <BlogsList items={[...pinnedItems, ...items]} />
+</section>
+
+<style>
+  .blog-list-block__title {
+    text-align: center;
+    margin-bottom: var(--spacing-big);
+  }
+
+  .blog-list-block__description {
+    text-align: center;
+    margin-block: calc(-1 * var(--spacing-medium)) var(--spacing-big);
+    margin-inline: auto;
+    max-width: 40rem;
+  }
+</style>

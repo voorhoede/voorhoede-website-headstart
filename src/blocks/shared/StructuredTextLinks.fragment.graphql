@@ -1,0 +1,28 @@
+#import '~/lib/routing/FileRoute.fragment.graphql'
+#import '~/lib/routing/HomeRoute.fragment.graphql'
+#import '~/lib/routing/PageRoute.fragment.graphql'
+#import '~/lib/routing/BlogPostRoute.fragment.graphql'
+#import '~/lib/routing/EventRoute.fragment.graphql'
+#import './GlossaryTermLink.fragment.graphql'
+
+fragment StructuredTextLinks on RecordInterface {
+  __typename
+  ... on FileRecord {
+    ...FileRoute
+  }
+  ... on HomePageRecord {
+    ...HomeRoute
+  }
+  ... on PageRecord {
+    ...PageRoute
+  }
+  ... on BlogPostRecord {
+    ...BlogPostRoute
+  }
+  ... on EventRecord {
+    ...EventRoute
+  }
+  ... on GlossaryTermRecord {
+    ...GlossaryTermLink
+  }
+}

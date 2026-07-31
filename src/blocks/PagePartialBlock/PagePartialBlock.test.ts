@@ -1,55 +1,56 @@
 import { renderToFragment } from '~/lib/renderer';
 import { describe, expect, test, vi } from 'vitest';
 import PagePartialBlock, { type Props as PagePartialBlockProps } from './PagePartialBlock.astro';
-import GroupingBlock, { type Props as GroupingBlockProps } from '../GroupingBlock/GroupingBlock.astro';
-import { items } from '../GroupingBlock/GroupingBlock.test';
-
-const layouts = [
-  'stack-untitled',
-  'stack-titled',
-  'accordion-closed',
-  'accordion-open',
-  'tabs',
-] as const;
 
 vi.mock('../../lib/content', () => ({
-  // fetch content from grouping block tests via mocked getEntry
-  getEntry: (_: string, id: string, __: string) => {
-    const index = Number(id.split('index-').pop()) || 0;
-    return { 
-      id,
-      data: items[index],
-    };
-  },
+  getEntry: async () => ({
+    id: 'partial-1',
+    data: {
+      __typename: 'PagePartialRecord',
+      id: 'partial-1',
+      title: 'Partial',
+      blocks: [
+        {
+          __typename: 'TextBlockRecord',
+          id: 'text-1',
+          text: {
+            value: {
+              schema: 'dast',
+              document: {
+                type: 'root',
+                children: [
+                  {
+                    type: 'paragraph',
+                    children: [{ type: 'span', value: 'Hello from partial' }],
+                  },
+                ],
+              },
+            },
+            blocks: [],
+            links: [],
+            inlineBlocks: [],
+          },
+        },
+      ],
+    },
+    subscription: { variables: { id: 'partial-1', locale: 'en' } },
+  }),
 }));
 
 describe('PagePartialBlock', () => {
-  layouts.forEach((layout) => {
-    test(`renders same output as GroupingBlock for ${layout}`, async () => {
-      const pagePartialBlock = await renderToFragment<PagePartialBlockProps>(PagePartialBlock, {
-        props: {
-          block: {
-            __typename: 'PagePartialBlockRecord',
-            id: 'ay-D0Z1ZTqWVszeV9ZqfJA',
-            items: items.map((_, i) => ({ id: `index-${i}` })),
-            layout,
-          }
-        }
-      });
-
-      const groupingBlock = await renderToFragment<GroupingBlockProps>(GroupingBlock, {
-        props: {
-          block: {
-            __typename: 'GroupingBlockRecord',
-            id: 'ay-D0Z1ZTqWVszeV9ZqfJA',
-            layout,
-            items,
-          }
-        }
-      });
-      
-      expect(pagePartialBlock).toEqual(groupingBlock);
-      expect(pagePartialBlock.querySelector('p')).toBeTruthy();
+  test('nests Blocks.astro with page partial blocks', async () => {
+    const fragment = await renderToFragment<PagePartialBlockProps>(PagePartialBlock, {
+      props: {
+        block: {
+          __typename: 'PagePartialBlockRecord',
+          id: 'page-partial-block-1',
+          layout: 'default',
+          theme: 'none',
+          item: { id: 'partial-1' },
+        },
+      },
     });
+
+    expect(fragment.textContent).toContain('Hello from partial');
   });
 });

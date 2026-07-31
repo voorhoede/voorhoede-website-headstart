@@ -1,5 +1,12 @@
 import { describe, expect, test, vi } from 'vitest';
-import type { FileRouteFragment, HomeRouteFragment, PageRouteFragment } from '~/lib/datocms/types';
+import type {
+  BlogPostRouteFragment,
+  EventRouteFragment,
+  FileRouteFragment,
+  HomeRouteFragment,
+  PageRouteFragment,
+  PersonRouteFragment,
+} from '~/lib/datocms/types';
 import type { SiteLocale } from '~/lib/datocms/schema';
 import { datocmsAssetsOrigin } from '~/lib/datocms';
 import { getHref, getFileHref, getHomeHref, getPageHref } from './index';
@@ -39,7 +46,6 @@ const pageRecord: PageRouteFragment = {
   id: '123',
   title: 'Example Page',
   slug: 'example-page',
-  _allSlugLocales: [{ locale: 'en' as SiteLocale, value: 'example-page' }],
   parentPage: null,
 };
 
@@ -53,7 +59,6 @@ describe('getFileHref', () => {
 describe('getHomeHref', () => {
   test('returns the home href for a given locale', () => {
     expect(getHomeHref({ locale: 'en' })).toBe('/en/');
-    expect(getHomeHref({ locale: 'nl' })).toBe('/nl/');
   });
 
   test('returns the home href for current locale if no locale is provided', () => {
@@ -80,13 +85,11 @@ describe('getPageHref', () => {
     id: '123',
     title: 'Nested Page',
     slug: 'nested-page',
-    _allSlugLocales: [{ locale, value: 'nested-page' }],
     parentPage: {
       __typename: 'PageRecord',
       id: '456',
       title: 'Parent Page',
       slug: 'parent-page',
-      _allSlugLocales: [{ locale, value: 'parent-page' }],
       parentPage: null,
     },
   };
@@ -109,5 +112,40 @@ describe('getHref', () => {
 
   test('returns page href for a PageRecord', () => {
     expect(getHref({ locale, record: pageRecord })).toBe('/en/example-page/');
+  });
+
+  const blogPostRecord: BlogPostRouteFragment = {
+    __typename: 'BlogPostRecord',
+    id: 'blog-1',
+    title: 'Example Post',
+    slug: 'example-post',
+    _allSlugLocales: [{ locale: 'en', value: 'example-post' }],
+  };
+
+  const eventRecord: EventRouteFragment = {
+    __typename: 'EventRecord',
+    id: 'event-1',
+    title: 'Example Event',
+    slug: 'example-event',
+  };
+
+  const personRecord: PersonRouteFragment = {
+    __typename: 'PersonRecord',
+    id: 'person-1',
+    name: 'Ada',
+    lastName: 'Lovelace',
+    slug: 'ada-lovelace',
+  };
+
+  test('returns blog post href for a BlogPostRecord', () => {
+    expect(getHref({ locale, record: blogPostRecord })).toBe('/en/blog/example-post/');
+  });
+
+  test('returns event href for an EventRecord', () => {
+    expect(getHref({ locale, record: eventRecord })).toBe('/en/events/example-event/');
+  });
+
+  test('returns person href for a PersonRecord', () => {
+    expect(getHref({ locale, record: personRecord })).toBe('/en/team/ada-lovelace/');
   });
 });

@@ -1,0 +1,74 @@
+---
+import LinkCard from '~/components/LinkCard/LinkCard.astro';
+import type { LocationsListBlockFragment } from '~/lib/datocms/types';
+
+export interface Props {
+  block: LocationsListBlockFragment;
+}
+
+const { block } = Astro.props;
+const title = block.locationsListTitle ?? (block as { title?: string | null }).title;
+---
+
+<section class="locations-list grid block">
+  {title && <h2 class="locations-list__title h2">{title}</h2>}
+  <ul class="locations-list__grid">
+    {block.items.map((location) => {
+      const image = location.locationImage
+        ?? (location as { image?: typeof location.locationImage }).image;
+      const locationTitle = location.locationTitle
+        ?? (location as { title?: string | null }).title
+        ?? '';
+      return image && (
+        <li class="locations-list__item">
+          <LinkCard
+            class="locations-list__card"
+            image={image}
+            title={locationTitle}
+            body={`${location.address} - ${location.postalCode} ${location.city}`}
+            externalLink={location.googleMaps ?? undefined}
+            sizes="(min-width: 1200px) 600px, (min-width: 720px) 50vw, 100vw"
+          />
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<style>
+  .locations-list {
+    grid-column: var(--grid-page);
+  }
+
+  .locations-list__title {
+    margin-bottom: var(--spacing-larger);
+    text-align: center;
+  }
+
+  .locations-list__grid {
+    display: grid;
+    margin-bottom: var(--spacing-large);
+  }
+
+  .locations-list__item {
+    margin-bottom: var(--spacing-large);
+  }
+
+  .locations-list__card,
+  .locations-list :global(.link-card) {
+    height: 100%;
+  }
+
+  @media screen and (min-width: 720px) {
+    .locations-list__grid {
+      justify-self: center;
+      grid-template-columns: repeat(2, 1fr);
+      row-gap: var(--spacing-large);
+      column-gap: var(--spacing-large);
+    }
+
+    .locations-list__item {
+      margin-bottom: 0;
+    }
+  }
+</style>

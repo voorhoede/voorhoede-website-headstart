@@ -1,0 +1,157 @@
+---
+import DatoImage from '~/components/DatoImage/DatoImage.astro';
+
+interface ContactPerson {
+  name: string;
+  lastName?: string | null;
+  jobTitle?: string | null;
+  image?: {
+    url: string;
+    alt?: string | null;
+    width?: number | null;
+    height?: number | null;
+  } | null;
+}
+
+interface Props {
+  title?: string;
+  contactPerson?: ContactPerson | null;
+}
+
+const { title, contactPerson } = Astro.props;
+const hasSidebar = Boolean(title || contactPerson);
+const hasCtaSlot = Astro.slots.has('default');
+---
+
+<div class:list={['contact-form', { grid: hasSidebar }]}>
+  {hasSidebar && (
+    <div class="contact-form__header">
+      {title && <h2 class="contact-form__header h3">{title}</h2>}
+      {contactPerson && (
+        <div class="contact-form__contact-person">
+          {contactPerson.image?.url && (
+            <DatoImage
+              class="contact-form__contact-person-image"
+              image={contactPerson.image}
+              width={144}
+              height={192}
+              quality={75}
+            />
+          )}
+          <p class="h5">{contactPerson.name} {contactPerson.lastName}</p>
+          {contactPerson.jobTitle && (
+            <p class="body-small">{contactPerson.jobTitle}</p>
+          )}
+          <a class="body-small link" href="mailto:post@voorhoede.nl">
+            post@voorhoede.nl
+          </a>
+        </div>
+      )}
+    </div>
+  )}
+
+  <form class="contact-form__form" method="POST" action="/api/contact/">
+    <label class="sr-only">
+      <span>Don't fill this out if you're human:</span>
+      <input type="url" name="url-page" />
+    </label>
+    <label class="input-field">
+      <span class="input-field__label">My name is</span>
+      <input class="body" type="text" name="name" required placeholder="Your name" />
+    </label>
+    <label class="input-field">
+      <span class="input-field__label">My business is</span>
+      <input class="body" type="text" name="business" placeholder="Company name" />
+    </label>
+    <label class="input-field">
+      <span class="input-field__label">You can email me at</span>
+      <input class="body" type="text" name="email" required placeholder="Email address" />
+    </label>
+    <label class="input-field">
+      <span class="input-field__label">You can call me at</span>
+      <input class="body" type="text" name="phone" placeholder="Phone number" />
+    </label>
+    <label class="input-field">
+      <span class="input-field__label">My project is</span>
+      <textarea
+        class="body"
+        name="explanation"
+        rows="5"
+        required
+        placeholder="Project description"
+      ></textarea>
+    </label>
+    <button class="app-button app-button--primary body font-bold contact-form__button" type="submit">
+      <span>Get in touch</span>
+    </button>
+  </form>
+
+  {hasCtaSlot && (
+    <div class="contact-form__ctas">
+      <slot />
+    </div>
+  )}
+</div>
+
+<style>
+  :root {
+    --contact-form-thumbnail-size: 144px;
+  }
+
+  .contact-form__header {
+    grid-row: 1;
+  }
+
+  .contact-form__contact-person {
+    display: none;
+  }
+
+  .contact-form__contact-person-image {
+    margin-bottom: var(--spacing-small);
+    width: var(--contact-form-thumbnail-size);
+  }
+
+  .contact-form__header ~ .contact-form__form {
+    grid-row: 2;
+  }
+
+  .contact-form__header ~ .contact-form__ctas {
+    grid-row: 3;
+  }
+
+  .contact-form__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-small);
+    margin-top: var(--spacing-medium);
+  }
+
+  .contact-form__button {
+    margin-top: var(--spacing-larger);
+  }
+
+  @media (min-width: 1100px) {
+    .contact-form__header {
+      grid-column-start: 6;
+      grid-column-end: 18;
+      margin-bottom: var(--spacing-medium);
+    }
+
+    .contact-form__contact-person {
+      display: block;
+    }
+
+    .contact-form__header ~ .contact-form__form {
+      grid-column-start: 21;
+      grid-column-end: 46;
+      grid-row: 1;
+    }
+
+    .contact-form__header ~ .contact-form__ctas {
+      grid-column-start: 21;
+      grid-column-end: 46;
+      grid-row: 2;
+    }
+  }
+</style>

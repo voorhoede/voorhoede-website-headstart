@@ -1,44 +1,55 @@
 ---
 import type { EmbedBlockFragment } from '~/lib/datocms/types';
-import { getOEmbedProvider } from './index';
-import type { OEmbedAny } from './index';
-import BasicEmbed from './embeds/Basic.astro';
-import DefaultEmbed from './embeds/Default.astro';
-import TwitterEmbed from './embeds/Twitter.astro';
-import VimeoEmbed from './embeds/Vimeo.astro';
-import YouTubeEmbed from './embeds/YouTube.astro';
 import { stripStega } from '@datocms/content-link';
 
 export interface Props {
   block: EmbedBlockFragment;
 }
+
 const { block } = Astro.props;
-const { data, url }: { data: OEmbedAny; url: string } = block as { data: OEmbedAny; url: string };
-const providerName = stripStega((data || getOEmbedProvider(url))?.provider_name);
-const isProvider = (name: string) =>
-  providerName?.toLowerCase() === name.toLowerCase();
+const title = stripStega(block.embedBlockTitle ?? (block as { title?: string }).title ?? '');
+const url = stripStega(block.url);
+const caption = block.caption ? stripStega(block.caption) : '';
+const type = block.previewType ? stripStega(block.previewType) : 'codepen';
+
+const iframeSrc = (() => {
+  if (type === 'codepen') {
+    const embedUrl = url.replace('/pen', '/embed/preview');
+    return `${embedUrl}?default-tab=css%2Cresult`;
+  }
+  return url;
+})();
 ---
 
-<div class='embed-block' data-datocms-content-link-source={block.url}>
+<figure data-datocms-content-link-source={url}>
+  <iframe
+    scrolling="no"
+    title={title}
+    src={iframeSrc}
+    id={block.id}
+    class="code-preview-block__i-frame"
+    frameborder="no"
+    loading="lazy"
+    allowtransparency="true"
+    allowfullscreen="true"
+  ></iframe>
   {
-    data && data.html ? (
-      isProvider('Twitter') ? (
-        <TwitterEmbed {data} {url} blockId={block.id} />
-      ) : isProvider('Vimeo') ? (
-        <VimeoEmbed {data} {url} />
-      ) : isProvider('YouTube') ? (
-        <YouTubeEmbed {data} {url} />
-      ) : (
-        <DefaultEmbed {data} {url} blockId={block.id} />
-      )
-    ) : (
-      <BasicEmbed {data} {url} />
+    caption && (
+      <figcaption class="code-preview-block__caption body-detail">
+        {caption}
+      </figcaption>
     )
   }
-</div>
+</figure>
 
 <style>
-  .embed-block {
-    margin-block: 20px;
+  .code-preview-block__i-frame {
+    width: 100%;
+    height: 25rem;
+  }
+
+  .code-preview-block__caption {
+    margin-top: var(--spacing-smaller);
+    text-align: center;
   }
 </style>

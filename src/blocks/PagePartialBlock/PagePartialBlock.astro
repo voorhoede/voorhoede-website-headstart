@@ -1,32 +1,61 @@
 ---
-import GroupingBlock from '~/blocks/GroupingBlock/GroupingBlock.astro';
+import { stripStega } from '@datocms/content-link';
+import Blocks from '~/blocks/Blocks.astro';
+import type { AnyBlock } from '~/blocks/Blocks';
 import PreviewModeSubscription from '~/components/PreviewMode/PreviewModeSubscription.astro';
 import { getEntry } from '~/lib/content';
-import type { GroupingBlockFragment, PagePartialBlockFragment } from '~/lib/datocms/types';
+import type { PagePartialBlockFragment } from '~/lib/datocms/types';
 
 export interface Props {
-  block: PagePartialBlockFragment
+  block: PagePartialBlockFragment;
 }
+
 const { block } = Astro.props;
+const layout = stripStega(block.layout);
+const theme = stripStega(block.theme) ?? 'none';
+const isFullWidth = layout === 'full_width';
+const hasBackground = theme === 'grey' || theme === 'pastel-yellow';
 
-// TODO: only allow one page partial per block
-const pagePartials = await Promise.all(
-  block.items.map(async (item) => await getEntry('PagePartials', item.id))
-).then(items => items.filter(pagePartial => pagePartial !== undefined && pagePartial !== null));
+const pagePartial = block.item?.id
+  ? await getEntry('PagePartials', block.item.id)
+  : undefined;
 
+const blocks = (pagePartial?.data.blocks ?? []) as AnyBlock[];
 ---
-{/* Subscribe to each PagePartial, revisit when only one PagePartial is supported */}
-{ pagePartials.map(({ subscription }) => (
-  <PreviewModeSubscription {...subscription} />
-)) }
 
-{/* Temporary solution to prevent breaking changes for existing Page Partial Blocks */}
-<GroupingBlock block={{
-  ...block,
-  __typename: 'GroupingBlockRecord',
-  items: pagePartials.map(({ data: item }) => ({
-    title: item.title,
-    blocks: item.blocks as GroupingBlockFragment['items'][number]['blocks'],
-    __typename: 'GroupingItemRecord'
-  }))
-}}/>
+{pagePartial?.subscription && (
+  <PreviewModeSubscription
+    query={pagePartial.subscription.query}
+    variables={pagePartial.subscription.variables}
+  />
+)}
+
+{blocks.length > 0 && (
+  <div
+    class:list={[
+      'page-partial-block',
+      {
+        'page-partial-block--full-width': isFullWidth && hasBackground,
+        'page-partial-block--grey': isFullWidth && theme === 'grey',
+        'page-partial-block--pastel': isFullWidth && theme === 'pastel-yellow',
+      },
+    ]}
+  >
+    <Blocks blocks={blocks} />
+  </div>
+)}
+
+<style>
+  .page-partial-block--full-width {
+    grid-column: var(--grid-page);
+    padding-block: var(--spacing-huge);
+  }
+
+  .page-partial-block--grey {
+    background-color: var(--fog);
+  }
+
+  .page-partial-block--pastel {
+    background-color: var(--bg-pastel);
+  }
+</style>

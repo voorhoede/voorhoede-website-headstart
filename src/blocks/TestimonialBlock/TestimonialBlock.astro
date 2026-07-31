@@ -1,0 +1,82 @@
+---
+import type { TestimonialBlockFragment } from '~/lib/datocms/types';
+
+export interface Props {
+  block: TestimonialBlockFragment;
+}
+
+const { block } = Astro.props;
+const isFullWidth = Boolean(block.fullwidth);
+---
+
+{
+  block.quote && (
+    <blockquote
+      class:list={[
+        'testimonial-block',
+        { 'testimonial-block--fullwidth': isFullWidth },
+      ]}
+    >
+      <div class="testimonial-block__container">
+        <span class="testimonial-block__title h3">{block.quote}</span>
+        {
+          block.author && (
+            <p class="testimonial-block__author body-small">{block.author}</p>
+          )
+        }
+        {
+          block.company && (
+            <p class="testimonial-block__company body-small">{block.company}</p>
+          )
+        }
+      </div>
+    </blockquote>
+  )
+}
+
+<style>
+  .testimonial-block {
+    margin: var(--spacing-larger) 0;
+    padding-left: var(--spacing-larger);
+    position: relative;
+  }
+
+  @media (min-width: 720px) {
+    .testimonial-block {
+      display: grid;
+      grid-template-rows: repeat(2, auto);
+      grid-template-columns: 63% 1fr;
+      grid-row-gap: var(--spacing-smaller);
+      grid-column-gap: var(--spacing-large);
+    }
+
+    .testimonial-block--fullwidth {
+      grid-template-rows: auto;
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .testimonial-block::before {
+    content: '"';
+    font-family: var(--font-sans);
+    color: var(--html-blue);
+    display: inline-block;
+    position: absolute;
+    top: -70px;
+    left: -7px;
+    font-size: 160px;
+  }
+
+  .testimonial-block__title {
+    display: inline;
+    color: var(--html-blue);
+    background-color: var(--paper);
+    line-height: 1.5;
+    box-decoration-break: clone;
+    padding: 0.25em 0.5em;
+  }
+
+  .testimonial-block__author {
+    margin-top: var(--spacing-small);
+  }
+</style>

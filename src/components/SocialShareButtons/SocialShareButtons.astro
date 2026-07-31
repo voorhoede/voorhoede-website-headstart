@@ -1,0 +1,58 @@
+---
+import { t } from '~/lib/i18n';
+
+interface Props {
+  title: string;
+  url?: string;
+}
+
+const { title, url = Astro.url.href } = Astro.props;
+const encodedUrl = encodeURIComponent(url);
+const encodedTitle = encodeURIComponent(title);
+const shareLinks = [
+  {
+    label: 'LinkedIn',
+    href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+  },
+  {
+    label: 'X',
+    href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
+  },
+];
+---
+
+<div class="social-share">
+  <p class="social-share__title body-small font-bold">{t('share')}</p>
+  <ul class="social-share__list">
+    {
+      shareLinks.map((link) => (
+        <li>
+          <a
+            class="social-share__link body-small"
+            href={link.href}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .social-share__list {
+    display: flex;
+    gap: var(--spacing-small);
+    list-style: none;
+    margin: var(--spacing-tiny) 0 0;
+    padding: 0;
+  }
+
+  .social-share__link {
+    color: var(--html-blue);
+    text-decoration: none;
+    border-bottom: 1px solid var(--html-blue);
+  }
+</style>

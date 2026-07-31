@@ -1,9 +1,9 @@
 fragment PhoneLink on PhoneLinkRecord {
   __typename
   id
-  title
+  phoneLinkTitle: title
   phoneNumber
   action
   text
-  style
+  phoneLinkStyle: style
 }

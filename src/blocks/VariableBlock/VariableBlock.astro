@@ -1,12 +1,19 @@
 ---
-import type { VariableBlockRecord } from '~/lib/datocms/schema';
+import type { VariableBlockFragment } from '~/lib/datocms/types';
 
 export interface Props {
-  block: VariableBlockRecord;
+  block: VariableBlockFragment;
 }
 
 const { block } = Astro.props;
 const variable = block.variable;
+const label = variable?.displayTitle || variable?.title;
 ---
 
-{variable && <span data-variable={variable.value}>{variable.value}</span>}
+{
+  variable && (
+    <span class="structured-text__variable" data-variable={variable.value}>
+      {variable.value ? `${label}: ${variable.value}` : label}
+    </span>
+  )
+}

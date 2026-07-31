@@ -1,0 +1,73 @@
+---
+interface Props {
+  text: string;
+  class?: string;
+}
+
+const { text, class: className } = Astro.props;
+---
+
+<div
+  class:list={['self-typing-text', className]}
+  aria-hidden="true"
+  data-self-typing-text
+  data-text={text}
+>
+  <div class="self-typing-text__placeholder" set:html={text} />
+  <div class="self-typing-text__text" set:html={text} />
+</div>
+
+<script src="./SelfTypingText.client.ts"></script>
+
+<style>
+  :root {
+    --show-text-animation-delay: 1.5s;
+    --show-text-animation: show 1s forwards;
+    --blink-text-animation: blink 850ms infinite;
+  }
+
+  .self-typing-text {
+    margin-top: var(--spacing-smaller);
+    position: relative;
+  }
+
+  .self-typing-text__text,
+  .self-typing-text__placeholder {
+    opacity: 0;
+  }
+
+  .self-typing-text__text {
+    animation: var(--show-text-animation);
+    animation-delay: var(--show-text-animation-delay);
+    position: absolute;
+    top: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .self-typing-text__text {
+      animation: none;
+      opacity: 1;
+    }
+  }
+
+  .self-typing-text--enhanced .self-typing-text__text {
+    opacity: 1;
+    animation: none;
+  }
+
+  .self-typing-text--enhanced .self-typing-text__text::after {
+    content: '';
+    position: relative;
+    display: inline-block;
+    left: -.025em;
+    top: -.025em;
+    height: 1em;
+    vertical-align: middle;
+    border-right: 3px solid var(--html-blue);
+    animation: var(--blink-text-animation);
+  }
+
+  .self-typing-text--ended .self-typing-text__text::after {
+    content: none;
+  }
+</style>

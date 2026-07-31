@@ -1,0 +1,21 @@
+fragment LocationsListBlock on LocationsListRecord {
+  __typename
+  id
+  locationsListTitle: title
+  items {
+    id
+    locationTitle: title
+    locationBody: body
+    address
+    postalCode
+    city
+    countryCode
+    googleMaps
+    locationImage: image {
+      url
+      alt
+      width
+      height
+    }
+  }
+}

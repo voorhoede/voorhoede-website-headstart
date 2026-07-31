@@ -39,8 +39,6 @@ query LlmsTxt($locale: SiteLocale!) {
     }
   }
   app(locale: $locale) {
-    allowAiBots
-    llmsIntro
     menuItems {
       __typename
       ... on MenuItemInternalRecord {

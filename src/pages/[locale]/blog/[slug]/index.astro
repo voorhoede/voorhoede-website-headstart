@@ -1,0 +1,150 @@
+---
+import Blocks from '~/blocks/Blocks.astro';
+import Layout from '~/layouts/Default.astro';
+import PageHeader from '~/components/PageHeader/PageHeader.astro';
+import BlogAuthor from '~/components/BlogAuthor/BlogAuthor.astro';
+import TagList from '~/components/TagList/TagList.astro';
+import SocialShareButtons from '~/components/SocialShareButtons/SocialShareButtons.astro';
+import TableOfContents from '~/components/TableOfContents/TableOfContents.astro';
+import BlogsList from '~/components/BlogsList/BlogsList.astro';
+import AppButton from '~/components/AppButton/AppButton.astro';
+import AppLink from '~/components/AppLink/AppLink.astro';
+import { datocmsRequest } from '~/lib/datocms';
+import type { BlogSlugQuery } from '~/lib/datocms/types';
+import { isLocale, locales, t } from '~/lib/i18n';
+import { getBlogHref, getBlogPostHref, type PageUrl } from '~/lib/routing';
+import query from './index.query.graphql';
+
+export async function getStaticPaths() {
+  return [];
+}
+
+const { locale, slug } = Astro.params;
+if (!isLocale(locale) || !slug) {
+  return Astro.rewrite('/404/');
+}
+
+const { page } = await datocmsRequest<BlogSlugQuery>({
+  query,
+  variables: { locale, slug },
+});
+
+if (!page) {
+  return Astro.rewrite(`/404/?locale=${locale}`);
+}
+
+const pageUrls = locales.map((loc) => {
+  const localizedSlug =
+    page.i18nSlugs?.find((entry) => entry.locale === loc)?.value ?? slug;
+  return {
+    locale: loc,
+    pathname: getBlogPostHref({ locale: loc, record: { slug: localizedSlug } }),
+  };
+}) as PageUrl[];
+---
+
+<Layout pageUrls={pageUrls} seoMetaTags={page._seoMetaTags ?? []}>
+  <main class="page-blog-post grid">
+    <PageHeader
+      class="page-blog-post__header"
+      heading="headline"
+      headline={page.title ?? ''}
+      byline={page.subtitle ?? ''}
+      image={page.headerIllustration}
+    />
+
+    <aside class="page-blog-post__aside">
+      <BlogAuthor authors={page.authors ?? []} date={page.date} />
+      <SocialShareButtons title={page.seo?.title || page.title || ''} />
+      {
+        (page.tags?.length ?? 0) > 0 && (
+          <div class="page-blog-post__tags">
+            <h2 class="a11y-sr-only">{t('tags')}</h2>
+            <TagList items={page.tags ?? []} />
+          </div>
+        )
+      }
+    </aside>
+
+    <article class="page-blog-post-list">
+      {
+        page.isArchived && (
+          <div class="page-blog-post__archived">
+            <p class="font-html-blue body-big">{t('archived_blogpost')}</p>
+            <AppButton
+              class="page-blog-post__archived-button"
+              label={t('all_blogposts')}
+              href={getBlogHref({ locale })}
+            />
+          </div>
+        )
+      }
+
+      {
+        page.introTitle && (
+          <p class="font-html-blue testimonial">{page.introTitle}</p>
+        )
+      }
+
+      <TableOfContents showToc>
+        <Blocks blocks={page.bodyBlocks ?? []} />
+      </TableOfContents>
+
+      {
+        (page.relatedBlogPosts?.length ?? 0) > 0 && (
+          <section>
+            <h2 class="h3 page-blog-post__related-blog-posts-title">
+              {t('related_blog_posts')}
+            </h2>
+            <BlogsList items={page.relatedBlogPosts ?? []} />
+          </section>
+        )
+      }
+    </article>
+
+    <div class="page-blog-post__link-container">
+      <AppLink
+        class="app-button app-button--secondary body font-bold"
+        href={getBlogHref({ locale })}
+      >
+        ← {t('all_blogposts')}
+      </AppLink>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .page-blog-post__aside,
+  .page-blog-post-list,
+  .page-blog-post__link-container {
+    grid-column: var(--grid-content);
+  }
+
+  .page-blog-post__aside {
+    display: grid;
+    gap: var(--spacing-medium);
+    margin-bottom: var(--spacing-large);
+  }
+
+  .page-blog-post__archived {
+    margin-bottom: var(--spacing-large);
+  }
+
+  .page-blog-post__related-blog-posts-title {
+    margin: var(--spacing-larger) 0 var(--spacing-medium);
+  }
+
+  .page-blog-post__link-container {
+    margin: var(--spacing-larger) 0;
+  }
+
+  @media (min-width: 900px) {
+    .page-blog-post__aside {
+      grid-column: var(--grid-content-left);
+    }
+
+    .page-blog-post-list {
+      grid-column: var(--grid-content-right);
+    }
+  }
+</style>

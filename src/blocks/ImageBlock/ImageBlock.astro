@@ -1,12 +1,102 @@
 ---
 import type { ImageBlockFragment } from '~/lib/datocms/types';
+import { stripStega } from '@datocms/content-link';
 import Image from './Image.astro';
 
 export interface Props {
-  block: ImageBlockFragment
+  block: ImageBlockFragment;
 }
 
 const { block } = Astro.props;
+const captionPositionRaw = block.captionPosition
+  ? stripStega(block.captionPosition)
+  : 'bottom';
+const captionPosition =
+  captionPositionRaw === 'left' || captionPositionRaw === 'right' || captionPositionRaw === 'bottom'
+    ? captionPositionRaw
+    : 'bottom';
+
+const caption = block.caption || block.image?.title || '';
+const author = block.image?.author || '';
 ---
 
-<Image image={ block.image } />
+<figure
+  class:list={[
+    'image-with-caption',
+    `image-with-caption--${captionPosition}`,
+    { 'image-with-caption--full-width': block.fullWidth },
+  ]}
+>
+  <Image
+    image={block.image}
+    loading="eager"
+    sizes="(min-width: 1100px) 1100px, (min-width: 720px) 75vw, 90vw"
+    class="image-with-caption__image"
+  />
+  {
+    (caption || author) && (
+      <figcaption
+        class:list={[
+          'image-with-caption__caption',
+          captionPosition === 'bottom' ? 'body-detail' : 'pullquote font-bold',
+        ]}
+      >
+        {caption && <span>{caption}</span>}
+        {caption && author && <span> - </span>}
+        {author && <span class="image-with-caption__author">{author}</span>}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  :root {
+    --max-width-description: 230px;
+  }
+
+  .image-with-caption :global(img.image-with-caption__image) {
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    height: auto;
+  }
+
+  .image-with-caption__caption {
+    margin-top: var(--spacing-smaller);
+  }
+
+  .image-with-caption__author {
+    font-style: italic;
+  }
+
+  .image-with-caption--bottom .image-with-caption__caption {
+    text-align: center;
+  }
+
+  @media (min-width: 720px) {
+    .image-with-caption--right,
+    .image-with-caption--left {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .image-with-caption--left {
+      flex-direction: row-reverse;
+    }
+
+    .image-with-caption--right :global(img.image-with-caption__image),
+    .image-with-caption--left :global(img.image-with-caption__image) {
+      width: 50%;
+    }
+
+    .image-with-caption--right .image-with-caption__caption,
+    .image-with-caption--left .image-with-caption__caption {
+      margin-top: 0;
+      width: 50%;
+      max-width: var(--max-width-description);
+      margin: 0 var(--spacing-big);
+      align-self: center;
+    }
+  }
+</style>

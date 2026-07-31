@@ -1,0 +1,7 @@
+query BlogTagId($slug: String!, $locale: SiteLocale!) {
+  tag: tag(locale: $locale, filter: { slug: { eq: $slug } }) {
+    id
+    slug
+    title
+  }
+}

@@ -9,9 +9,15 @@ import { getLocalizedSlug, getSlugFromPath, type MaybeSlug } from './lib/slug';
  */
 export type PageRouteWithParents = Pick<
   PageRouteFragment,
-  '__typename' | 'id' | 'title' | 'slug' | '_allSlugLocales'
+  '__typename' | 'id' | 'title' | 'slug'
 > & {
   parentPage?: PageRouteWithParents | null;
+  _allSlugLocales?:
+    | {
+      locale?: SiteLocale | null;
+      value?: string | null;
+    }[]
+    | null;
 };
 
 export function getParentPages(page: PageRouteWithParents): PageRouteWithParents[] {

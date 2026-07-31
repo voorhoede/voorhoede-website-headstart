@@ -1,0 +1,28 @@
+#import '~/blocks/shared/StructuredTextBody.fragment.graphql'
+
+fragment PageHeaderBlock on PageHeaderRecord {
+  __typename
+  id
+  layout
+  pageHeaderStyle: style
+  pageHeaderTitle: title
+  subtitle
+  pageHeaderBody: body {
+    value
+    links {
+      ...StructuredTextBodyLinks
+    }
+    blocks {
+      ...StructuredTextBodyBlocks
+    }
+    inlineBlocks {
+      ...StructuredTextBodyInlineBlocks
+    }
+  }
+  illustration {
+    url
+    alt
+    width
+    height
+  }
+}

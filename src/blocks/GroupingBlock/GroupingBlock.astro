@@ -1,66 +1,149 @@
 ---
 import Blocks from '~/blocks/Blocks.astro';
-import { Accordion, AccordionItem } from '~/components/Accordion';
-import { Tabs, TabsPanel, TabsTab } from '~/components/Tabs';
 import { stripStega } from '@datocms/content-link';
 import type { GroupingBlockFragment } from '~/lib/datocms/types';
+import type { AnyBlock } from '~/blocks/Blocks';
+import type { BackgroundColorValue } from '~/lib/styling';
 
 export interface Props {
   block: GroupingBlockFragment;
 }
 
 const { block } = Astro.props;
-const items = block.items  as GroupingBlockFragment['items'];
-const layout = stripStega(block.layout);
-const isLayout = (value: GroupingBlockFragment['layout']) => layout === value;
-
+const theme = (block.theme ? stripStega(block.theme) : 'none') as BackgroundColorValue;
+const accentPosition = block.accentPosition
+  ? stripStega(block.accentPosition)
+  : 'none';
+const amountOfColumns = Math.min(4, Math.max(1, block.amountOfColumns ?? 1));
+const items = block.items ?? [];
 ---
-{ isLayout('stack-titled') && (
-  items.map((item) => (
-    <section>
-      <h2>{ item.title }</h2>
-      <Blocks
-        blocks={ item.blocks }
-      />
-    </section>
-  ))
-)}
 
-{ isLayout('stack-untitled') && (
-  items.map((item) => (
-    <Blocks
-      blocks={ item.blocks }
-    />
-  ))
-)}
-
-{ (isLayout('accordion-open') || isLayout('accordion-closed')) && (
-  <Accordion>
-    { items.map((item) => (
-      <AccordionItem
-        name={ `block-${block.id}` }
-        open={ isLayout('accordion-open') }
+{
+  items.map((item) => {
+    const sections = (item.sections ?? []) as AnyBlock[];
+    return (
+      <div
+        class:list={[
+          'grouping-block',
+          'grid',
+          `grouping-block--${theme}`,
+          {
+            'grouping-block--with-accent': accentPosition !== 'none',
+            'grouping-block--with-theme': theme !== 'none',
+          },
+        ]}
       >
-        <Fragment slot="heading">{ item.title }</Fragment>
-        <Fragment slot="body">
-          <Blocks
-            blocks={ item.blocks }
-          />
-        </Fragment>
-      </AccordionItem>
-    ))}
-  </Accordion>
-)}
+        <div
+          class:list={['grouping-block-wrapper', `accent--${accentPosition}`]}
+          style={`--amount-of-columns: ${amountOfColumns}`}
+        >
+          {sections.map((section) => (
+            <div
+              class:list={[
+                'grouping-block-item',
+                {
+                  'grouping-block-item--text-image':
+                    section.__typename === 'TextImageBlockRecord',
+                },
+              ]}
+            >
+              <Blocks blocks={[section]} theme={theme} />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  })
+}
 
-{ isLayout('tabs') && (
-  <Tabs>
-    { items.map((item) => (<>
-      <TabsTab>{ item.title }</TabsTab>
-      <TabsPanel>
-        <Blocks
-          blocks={ item.blocks }
-        />
-      </TabsPanel>
-    </>))}
-  </Tabs>
-)}
+<style>
+  .grouping-block {
+    grid-column: var(--grid-page);
+  }
+
+  .grouping-block.grouping-block--with-theme {
+    padding-block-end: var(--spacing-larger);
+  }
+
+  .grouping-block.grouping-block--grey {
+    background-color: var(--fog);
+  }
+
+  .grouping-block.grouping-block--pastel-yellow {
+    background-color: var(--bg-pastel);
+  }
+
+  .grouping-block-wrapper {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-larger);
+    position: relative;
+  }
+
+  @media (min-width: 800px) {
+    .grouping-block-wrapper {
+      grid-template-columns: repeat(
+        var(--amount-of-columns, 1),
+        minmax(0, 1fr)
+      );
+    }
+  }
+
+  .grouping-block-item {
+    position: relative;
+    min-width: 0;
+  }
+
+  .grouping-block--with-accent {
+    background-image: linear-gradient(var(--white), var(--white));
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 100% var(--spacing-huge);
+  }
+
+  .grouping-block--with-accent .grouping-block-wrapper {
+    --grouping-accent-color: var(--brand-yellow);
+    --grouping-accent-width: 100%;
+    position: relative;
+  }
+
+  .grouping-block--with-accent .grouping-block-wrapper::before {
+    content: '';
+    position: absolute;
+    width: var(--grouping-accent-width);
+    height: clamp(50%, 60dvh, 100%);
+    top: 60%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: var(--grouping-accent-color);
+  }
+
+  @media (min-width: 800px) {
+    .grouping-block--with-accent .grouping-block-wrapper {
+      --grouping-accent-width: max(50%, 27.5rem);
+      padding-block-end: var(--spacing-larger);
+    }
+
+    .grouping-block--with-accent .grouping-block-wrapper::before {
+      height: calc(100% - var(--spacing-huge));
+      transform: none;
+      top: auto;
+      bottom: 0;
+    }
+
+    .grouping-block--with-accent .accent--left::before {
+      left: 0;
+    }
+
+    .grouping-block--with-accent .accent--right::before {
+      right: 0;
+    }
+  }
+
+  @media (min-width: 1400px) {
+    .grouping-block--with-accent .grouping-block-item--text-image :global(.grid) {
+      margin-inline: var(--spacing-larger);
+      grid-template-columns: none;
+    }
+  }
+</style>

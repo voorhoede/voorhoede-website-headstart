@@ -20,4 +20,18 @@ const { record, node, ...props } = Astro.props;
 const openInNewTab = Boolean(node?.meta?.find(entry => entry.id === 'target' && entry.value === '_blank'));
 ---
 
-<LinkToRecord {record} {openInNewTab} {...props}><slot>{record.title}</slot></LinkToRecord>
+{
+  (() => {
+    const fallbackLabel =
+      record.__typename === 'PersonRecord'
+        ? [record.name, record.lastName].filter(Boolean).join(' ')
+        : 'title' in record
+          ? record.title
+          : undefined;
+    return (
+      <LinkToRecord {record} {openInNewTab} {...props}>
+        <slot>{fallbackLabel}</slot>
+      </LinkToRecord>
+    );
+  })()
+}

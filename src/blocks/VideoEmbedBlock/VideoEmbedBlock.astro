@@ -13,7 +13,7 @@ const { block } = Astro.props;
 const { autoplay = false, loop = false, mute = false } = block;
 const video = stripStega(block.video);
 const aspectRatio = `${video.width} / ${video.height}`;
-const title = block.title || block.video.title;
+const title = block.caption || block.video.title || '';
 const providerName =
   { youtube: 'YouTube', vimeo: 'Vimeo' }[video.provider] || video.provider;
 const vimeoSizeRegex = /_\d+(x\d+)?(\.\w+)?$/; // match _123(.ext) and _123x123(.ext)
@@ -97,7 +97,10 @@ function getVideoUrl({
 }
 ---
 
-<figure data-datocms-content-link-source={block.title || block.video.title}>
+<figure
+  class="responsive-video"
+  data-datocms-content-link-source={title || block.video.title}
+>
   <video-embed
     data-autoplay={autoplay ? 'true' : undefined}
     data-provider={video.provider}
@@ -145,13 +148,20 @@ function getVideoUrl({
       title={title}
       style={{ aspectRatio }}></iframe>
   </video-embed>
-  <figcaption>
-    <a href={video.url} target="_blank" rel="noopener noreferrer">
-      {title} ({t('watch_video_on_provider', { provider: providerName })}) <Icon
-        name="external"
-      />
-    </a>
-  </figcaption>
+  {
+    title && (
+      <figcaption class="responsive-video__caption-container">
+        <a
+          class="body-detail link"
+          href={video.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {title}
+        </a>
+      </figcaption>
+    )
+  }
 </figure>
 
 <script src="./VideoEmbedBlock.client.ts"></script>
@@ -201,15 +211,12 @@ function getVideoUrl({
     text-align: center;
   }
 
-  /* basic styling, can be removed */
-  video-embed {
-    margin-block: 20px;
-  }
-  figcaption {
+  .responsive-video__caption-container {
+    margin-top: var(--spacing-smaller);
     text-align: center;
   }
 
-  [data-icon="external"] {
+  [data-icon='external'] {
     width: 1em;
     height: 1em;
     margin-left: 0.5em;

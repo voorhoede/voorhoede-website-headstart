@@ -1,0 +1,7 @@
+fragment PersonRoute on PersonRecord {
+  __typename
+  id
+  name
+  lastName
+  slug
+}

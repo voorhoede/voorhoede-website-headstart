@@ -1,5 +1,8 @@
 fragment EmbedBlock on EmbedBlockRecord {
+  __typename
   id
+  embedBlockTitle: title
   url
-  data
+  caption
+  previewType
 }

@@ -8,7 +8,8 @@ describe('TextBlock Component', () => {
       props: {
         block: {
           __typename: 'TextBlockRecord',
-          text: {
+          id: 'text-block-1',
+          textBlockText: {
             blocks: [],
             inlineBlocks: [],
             links: [],
@@ -44,6 +45,7 @@ describe('TextBlock Component', () => {
       }
     });
 
+    expect(fragment.querySelector('.text-block.body-big')).toBeTruthy();
     expect(fragment.querySelector('h2')?.textContent).toBe('This is a test heading');
     expect(fragment.querySelector('p')?.textContent).toBe('This is a test paragraph');
   });
@@ -53,7 +55,8 @@ describe('TextBlock Component', () => {
       props: {
         block: {
           __typename: 'TextBlockRecord',
-          text: {
+          id: 'text-block-1',
+          textBlockText: {
             blocks: [],
             inlineBlocks: [],
             links: [],
@@ -98,7 +101,8 @@ describe('TextBlock Component', () => {
       props: {
         block: {
           __typename: 'TextBlockRecord',
-          text: {
+          id: 'text-block-1',
+          textBlockText: {
             blocks: [],
             inlineBlocks: [],
             links: [],

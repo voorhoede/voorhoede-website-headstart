@@ -1,0 +1,52 @@
+#import '~/blocks/BodyBlocks.fragment.graphql'
+
+query EventSlug($locale: SiteLocale!, $slug: String!) {
+  page: event(locale: $locale, filter: { slug: { eq: $slug } }) {
+    title
+    slug
+    seo {
+      title
+      description
+      image {
+        url
+      }
+    }
+    _seoMetaTags {
+      attributes
+      content
+      tag
+    }
+    headerIllustration {
+      url
+      alt
+      width
+      height
+    }
+    date
+    url
+    callToActionLabel
+    image {
+      url
+      alt
+      width
+      height
+    }
+    tags {
+      title
+      slug
+    }
+    eventIsOnline
+    onlineEventUrl
+    location {
+      title
+      address
+      postalCode
+      city
+      countryCode
+    }
+    price
+    bodyBlocks {
+      ...BodyBlocks
+    }
+  }
+}

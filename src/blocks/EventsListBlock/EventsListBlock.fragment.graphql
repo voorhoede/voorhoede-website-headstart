@@ -1,0 +1,25 @@
+fragment EventsListBlock on EventsListRecord {
+  __typename
+  id
+  eventsListTitle: title
+  items {
+    __typename
+    id
+    eventTitle: title
+    slug
+    eventDate: date
+    eventImage: image {
+      url
+      alt
+      width
+      height
+    }
+    seo {
+      description
+    }
+    tags {
+      title
+      category
+    }
+  }
+}

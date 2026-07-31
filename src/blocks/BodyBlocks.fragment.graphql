@@ -1,0 +1,92 @@
+#import '~/blocks/ActionBlock/ActionBlock.fragment.graphql'
+#import '~/blocks/BlogListBlock/BlogListBlock.fragment.graphql'
+#import '~/blocks/CodeBlock/CodeBlock.fragment.graphql'
+#import '~/blocks/EmbedBlock/EmbedBlock.fragment.graphql'
+#import '~/blocks/EventsListBlock/EventsListBlock.fragment.graphql'
+#import '~/blocks/GalleryBlock/GalleryBlock.fragment.graphql'
+#import '~/blocks/GlossaryListBlock/GlossaryListBlock.fragment.graphql'
+#import '~/blocks/GroupingBlock/GroupingBlock.fragment.graphql'
+#import '~/blocks/ImageBlock/ImageBlock.fragment.graphql'
+#import '~/blocks/ImageGridBlock/ImageGridBlock.fragment.graphql'
+#import '~/blocks/LogoGridBlock/LogoGridBlock.fragment.graphql'
+#import '~/blocks/PageHeaderBlock/PageHeaderBlock.fragment.graphql'
+#import '~/blocks/PageListBlock/PageListBlock.fragment.graphql'
+#import '~/blocks/PagePartialBlock/PagePartialBlock.fragment.graphql'
+#import '~/blocks/ReachOutBlock/ReachOutBlock.fragment.graphql'
+#import '~/blocks/TeamGalleryBlock/TeamGalleryBlock.fragment.graphql'
+#import '~/blocks/TestimonialBlock/TestimonialBlock.fragment.graphql'
+#import '~/blocks/TextBlock/TextBlock.fragment.graphql'
+#import '~/blocks/TextImageBlock/TextImageBlock.fragment.graphql'
+#import '~/blocks/VideoBlock/VideoBlock.fragment.graphql'
+#import '~/blocks/VideoEmbedBlock/VideoEmbedBlock.fragment.graphql'
+
+# Shared body-blocks selection for page-like models.
+# IconBlock / VariableBlock are ST inline-only — not allowed on body_blocks.
+# LocationsList is page-only — use PageBodyBlocks for `page.body_blocks`.
+
+fragment BodyBlocks on RecordInterface {
+  __typename
+  ... on ActionBlockRecord {
+    ...ActionBlock
+  }
+  ... on BlogListBlockRecord {
+    ...BlogListBlock
+  }
+  ... on CodeBlockRecord {
+    ...CodeBlock
+  }
+  ... on EmbedBlockRecord {
+    ...EmbedBlock
+  }
+  ... on EventsListRecord {
+    ...EventsListBlock
+  }
+  ... on GalleryBlockRecord {
+    ...GalleryBlock
+  }
+  ... on GlossaryListRecord {
+    ...GlossaryListBlock
+  }
+  ... on GroupingBlockRecord {
+    ...GroupingBlock
+  }
+  ... on ImageBlockRecord {
+    ...ImageBlock
+  }
+  ... on ImageGridBlockRecord {
+    ...ImageGridBlock
+  }
+  ... on LogoGridRecord {
+    ...LogoGridBlock
+  }
+  ... on PageHeaderRecord {
+    ...PageHeaderBlock
+  }
+  ... on PageListBlockRecord {
+    ...PageListBlock
+  }
+  ... on PagePartialBlockRecord {
+    ...PagePartialBlock
+  }
+  ... on ReachOutBlockRecord {
+    ...ReachOutBlock
+  }
+  ... on TeamGalleryRecord {
+    ...TeamGalleryBlock
+  }
+  ... on TestimonialBlockRecord {
+    ...TestimonialBlock
+  }
+  ... on TextBlockRecord {
+    ...TextBlock
+  }
+  ... on TextImageBlockRecord {
+    ...TextImageBlock
+  }
+  ... on VideoBlockRecord {
+    ...VideoBlock
+  }
+  ... on VideoEmbedBlockRecord {
+    ...VideoEmbedBlock
+  }
+}

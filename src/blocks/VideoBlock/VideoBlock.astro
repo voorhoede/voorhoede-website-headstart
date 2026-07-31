@@ -9,7 +9,8 @@ export interface Props {
 }
 const { block } = Astro.props;
 const { alt, width, height } = block.videoAsset;
-const title = block.videoAsset.title || block.title;
+const blockTitle = block.videoBlockTitle ?? (block as { title?: string | null }).title;
+const title = block.videoAsset.title || blockTitle;
 const video = block.videoAsset.video as UploadVideoField;
 const aspectRatio = width && height ? width / height : null;
 const videoAttributes = {
@@ -30,7 +31,7 @@ const videoAttributes = {
   data-mp4-url={ video.mp4Url }
   data-streaming-url={ video.streamingUrl }
 >
-  <figure data-datocms-content-link-source={block.title || block.videoAsset.alt}>
+  <figure data-datocms-content-link-source={blockTitle || block.videoAsset.alt}>
     { /* We use 2 video elements:
       - The first is enhanced in the client-side script to use streaming with adaptive bitrate.
       - The second is fallback native video element that works without JS or custom elmenet support.
